@@ -47,7 +47,7 @@ func NewServer() *Server {
 			"get_time 'total' 1000": "0", "volume": "1", "gain": "0.5", "filter": "0.5", "masterdeck": "no", "sync": "no",
 			"loop": "no", "get_loop": "4", "eq_low": "0.5", "eq_mid": "0.5", "eq_high": "0.5",
 			"get_filepath": "", "get_title": "", "get_artist": "", "get_key": "",
-			"reverse": "no", "slip_mode": "no", "pfl": "no", "loop_roll": "no", "censor": "no",
+			"reverse": "no", "slip_mode": "no", "pfl": "no",
 		} {
 			s.vals[p+k] = v
 		}
@@ -351,7 +351,7 @@ func (s *Server) exec(a string) bool {
 			return false
 		}
 		s.vals[p+"get_key_modifier"] = arg
-	case "key_lock", "masterdeck", "sync", "reverse", "slip_mode", "pfl", "loop_roll", "censor":
+	case "key_lock", "masterdeck", "sync", "reverse", "slip_mode", "pfl":
 		v, ok := yes(arg)
 		if ok {
 			s.vals[p+verb] = v
@@ -458,6 +458,23 @@ func (s *Server) exec(a string) bool {
 	case "load":
 		path := strings.Trim(arg, `"`)
 		s.vals[p+"loaded"], s.vals[p+"get_filepath"] = "yes", path
+		if s.num(p+"get_bpm") <= 0 {
+			s.vals[p+"get_bpm"] = "128"
+		}
+		for _, k := range []string{"has_stems", `has_stems 'ready'`} {
+			if _, ok := s.vals[p+k]; !ok {
+				s.vals[p+k] = "yes"
+			}
+		}
+		if _, ok := s.vals[p+`has_stems '2.0'`]; !ok {
+			s.vals[p+`has_stems '2.0'`] = "no"
+		}
+	case "setting":
+		name, val, ok := strings.Cut(arg, " ")
+		if !ok {
+			return false
+		}
+		s.vals["setting "+name] = strings.Trim(val, `"`)
 	case "unload":
 		s.undo[p] = [2]string{s.vals[p+"get_filepath"], s.vals[p+"get_beatpos"]}
 		s.vals[p+"loaded"], s.vals[p+"get_filepath"] = "no", ""

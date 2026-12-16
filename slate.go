@@ -69,7 +69,6 @@ func DeckControls() []Control {
 			return "loop_exit", ok && !on
 		}},
 		toggle("reverse", "reverse"), toggle("slip_mode", "slip_mode"), toggle("pfl", "pfl"),
-		toggle("loop_roll", "loop_roll"), toggle("censor", "censor"),
 	)
 	return cs
 }
@@ -141,14 +140,16 @@ func (c *NetworkControl) Restore(ctx context.Context, s Snapshot, o RestoreOptio
 
 // SlateOptions describe the clean slate for CleanSlate.
 type SlateOptions struct {
-	Volume  float64 // deck fader, 0..1; 0 for a hidden deck
-	KeyLock bool    // key lock on, which most mixing wants
+	Volume    float64 // deck fader, 0..1; 0 for a hidden deck
+	KeyLock   bool    // key lock on, which most mixing wants
+	Prelisten bool    // headphone cue (PFL) on, for measuring a hidden deck
 	RestoreOptions
 }
 
 // CleanSlate sets every Control on a deck to neutral: EQ, filter, gain and
 // every stem at 50% with no mute pads, effects off, no key shift, no loop,
-// reverse, slip, prelisten, loop roll or censor. Call it before loading or
+// reverse or slip, and prelisten as asked. (Censor and loop roll cannot
+// be read back over Network Control, so they are not managed.) Call it before loading or
 // lining up a record so nothing from the last one leaks into it.
 func (c *NetworkControl) CleanSlate(ctx context.Context, d Deck, o SlateOptions) ([]Diff, error) {
 	want := map[string]string{}
@@ -156,9 +157,12 @@ func (c *NetworkControl) CleanSlate(ctx context.Context, d Deck, o SlateOptions)
 		want[ct.Name] = ct.Neutral
 	}
 	want["volume"] = strconv.FormatFloat(math.Max(0, math.Min(1, o.Volume)), 'f', -1, 64)
-	want["key_lock"] = "no"
+	want["key_lock"], want["pfl"] = "no", "no"
 	if o.KeyLock {
 		want["key_lock"] = "yes"
+	}
+	if o.Prelisten {
+		want["pfl"] = "yes"
 	}
 	return c.converge(ctx, d, want, o.RestoreOptions)
 }
