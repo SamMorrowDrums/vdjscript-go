@@ -193,6 +193,79 @@ VirtualDJ 2026, macOS). Parallel requests queue behind each other. So:
   disables compression. `Query` retries `CodeBusy` twice. `Execute`, `Do`
   and `Apply` never retry.
 
+## MIDI fast path
+
+VirtualDJ applies a MIDI control within about 0.6 ms of receiving it. A
+Network Control action is applied 11 to 13 ms after it is sent (median
+12.3 ms, p95 13.7 ms; same action and read-back, 60 trials each, VirtualDJ
+2026 on macOS). The `midi` package is a virtual controller for the
+time-critical live controls:
+
+- 14-bit sliders: volume, gain, filter, EQ, stem levels, tempo,
+  effect sliders, crossfader and master volume.
+- Buttons generated from this package's builders: play, pause, loops,
+  loop double, halve and move, beat jumps, nudges, backspins, goto hot
+  cue, effects on and off, stem mutes, and touch on and off.
+- A jog wheel per deck, for scratching.
+- State pushed back by VirtualDJ as it changes: play, loaded, stems
+  ready, audible, loop, mutes and effects as LEDs; beat, bar phase, VU,
+  position, tempo and stem levels as bars.
+
+Nothing is mapped to the microphone, recording or broadcasting.
+
+Musical code is written once. The same `vdjscript.Deck(2).SetEQ(vdjscript.Low, 0)`
+runs three ways:
+
+```go
+// Network Control only.
+c, _ := vdjscript.NewNetworkControl(url, token)
+
+// MIDI only: every action must have a control, or Do returns
+// midi.ErrNotCarried and sends nothing.
+p, _ := midi.Open(midi.DefaultPortName)
+p.Do(ctx, vdjscript.Deck(1).Pause(), vdjscript.Deck(2).Play())
+
+// Both: calls the port carries go over MIDI, everything else over
+// Network Control; Apply still verifies over Network Control.
+c, _ = vdjscript.NewNetworkControl(url, token, vdjscript.WithFastPath(p))
+```
+
+Both `*vdjscript.NetworkControl` and `*midi.Port` satisfy `vdjscript.Doer`.
+A call goes over MIDI only if every action in it is carried, so a cut pair
+always lands together, in one packet. `Clock.At` sends carried calls at
+the beat minus `Clock.FastLead` instead of the Network Control lead.
+
+What each path cannot do:
+
+| | Network Control | MIDI |
+|---|---|---|
+| Latency | about 12 ms per call | under 1 ms |
+| Reads and queries | yes | only the pushed outputs (`Port.Value`, `Port.Watch`) |
+| Errors and verification | yes (`Apply`) | none: MIDI has no reply |
+| Text: load, search, names | yes | no |
+| Arbitrary values and verbs | yes | only the mapped controls and sizes |
+| Precision | exact | 14-bit sliders (tempo steps of 0.006% at ±50%) |
+| Changes | any time | the mapping loads only when VirtualDJ starts |
+
+For a full reset before a performance, send the carried part over MIDI
+and verify everything with `c.WithoutFastPath().Apply(...)`.
+
+Setup on macOS:
+
+1. In Audio MIDI Setup, open the IAC Driver, tick "Device is online" and
+   add a port named `vdjscript-go`.
+2. `go run ./cmd/vdjmidi install`, which writes the definition and
+   mapping (also checked in under `midi/virtualdj/`) into VirtualDJ's
+   folder.
+3. Restart VirtualDJ. It looks for MIDI ports only when it starts, and
+   does not reattach a port that disappears, which is why the IAC bus is
+   used rather than a port owned by your program.
+4. `go run ./cmd/vdjmidi watch` prints what VirtualDJ pushes.
+
+The tempo conversion needs VirtualDJ's pitch range (`midi.WithPitchRange`,
+default 50). The jog tick size (`midi.WithTickMS`) still needs calibrating
+on a live system, and 14-bit precision has not yet been verified live.
+
 ## Controls
 
 Each deck control below has a read-back check unless it is marked
