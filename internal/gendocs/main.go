@@ -26,11 +26,13 @@ var wrappers = map[string]string{
 	"get_effect_button_name": "EffectLayout", "crossfader": "SetCrossfader, Mixer", "master_volume": "SetMasterVolume, Mixer",
 	"get_vu_meter": "Mixer.MasterLevel", "get_level": "StemState.Level", "loaded": "State.Loaded", "get_filepath": "State.Path",
 	"get_title": "State.Title", "get_artist": "State.Artist", "get_bpm": "State.BPM", "get_key": "State.Key",
-	"get_beatpos": "State.Beat", "get_time": "State.Elapsed, Remaining, Length", "get_loop": "State.LoopBeats",
+	"get_time": "State.Elapsed, Remaining, Length", "get_loop": "State.LoopBeats",
 	"sync": "State.Sync", "setting": "Setting, SetSetting", "get_text": "QueryMany",
 	"wait": "After, Deck.AfterBeats", "repeat_start_instant": "Repeat", "repeat_stop": "StopRepeat", "set": "SetVar",
 	"get_var": "Var", "unload": "Deck.Unload", "undo_load": "Deck.UndoLoad", "clone_from_deck": "Deck.CloneFrom",
-	"swap_decks": "SwapDecks", "set_gain": "Deck.SetGainDB",
+	"swap_decks": "SwapDecks", "set_gain": "Deck.SetGainDB", "has_stems": "Stems, LineUp",
+	"pfl": "Snapshot, CleanSlate", "reverse": "Snapshot, CleanSlate", "slip_mode": "Snapshot, CleanSlate",
+	"var_equal": "Deck.Ramp", "get_beatpos": "State.Beat, Clock",
 }
 
 func main() {

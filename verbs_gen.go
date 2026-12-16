@@ -43,6 +43,7 @@ const (
 	VerbSeek VerbName = "seek"
 	// VerbReverse is reverse, in the manual's General section.
 	// Impact: deck. Live probe: verified.
+	// Typed API: Snapshot, CleanSlate.
 	//
 	// Manual: https://www.virtualdj.com/manuals/virtualdj/appendix/vdjscriptverbs.html#:~:text=reverse
 	VerbReverse VerbName = "reverse"
@@ -317,6 +318,7 @@ const (
 	VerbNudge VerbName = "nudge"
 	// VerbSlipMode is slip_mode, in the manual's Audio scratch section.
 	// Impact: deck. Live probe: verified.
+	// Typed API: Snapshot, CleanSlate.
 	//
 	// Manual: https://www.virtualdj.com/manuals/virtualdj/appendix/vdjscriptverbs.html#:~:text=slip_mode
 	VerbSlipMode VerbName = "slip_mode"
@@ -1831,6 +1833,7 @@ const (
 	VerbCrossAssign VerbName = "cross_assign"
 	// VerbPfl is pfl, in the manual's Deck select section.
 	// Impact: monitor. Live probe: verified.
+	// Typed API: Snapshot, CleanSlate.
 	//
 	// Manual: https://www.virtualdj.com/manuals/virtualdj/appendix/vdjscriptverbs.html#:~:text=pfl
 	VerbPfl VerbName = "pfl"
@@ -1862,6 +1865,7 @@ const (
 	VerbStemPad VerbName = "stem_pad"
 	// VerbHasStems is has_stems, in the manual's Equalizer section.
 	// Impact: read. Live probe: verified.
+	// Typed API: Stems, LineUp.
 	//
 	// Manual: https://www.virtualdj.com/manuals/virtualdj/appendix/vdjscriptverbs.html#:~:text=has_stems
 	VerbHasStems VerbName = "has_stems"
@@ -2028,7 +2032,7 @@ const (
 	VerbGetBeatgrid VerbName = "get_beatgrid"
 	// VerbGetBeatpos is get_beatpos, in the manual's Get section.
 	// Impact: read. Live probe: verified.
-	// Typed API: State.Beat.
+	// Typed API: State.Beat, Clock.
 	//
 	// Manual: https://www.virtualdj.com/manuals/virtualdj/appendix/vdjscriptverbs.html#:~:text=get_beatpos
 	VerbGetBeatpos VerbName = "get_beatpos"
@@ -4587,6 +4591,7 @@ const (
 	VerbVar VerbName = "var"
 	// VerbVarEqual is var_equal, in the manual's Variables section.
 	// Impact: read. Live probe: not probed.
+	// Typed API: Deck.Ramp.
 	//
 	// Manual: https://www.virtualdj.com/manuals/virtualdj/appendix/vdjscriptverbs.html#:~:text=var_equal
 	VerbVarEqual VerbName = "var_equal"

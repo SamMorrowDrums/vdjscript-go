@@ -91,6 +91,89 @@ resolution of the measurement. Beat waits follow the named deck's tempo:
 actions on an interval, and `SetVar`/`Var` share script variables with
 skins, pads and mappings.
 
+### Beat-synced ramps and crossfades
+
+`Deck.Ramp` moves any slider (fader, filter, gain, EQ band, stem, effect
+slider, crossfader) from one value to another over beats of a deck's
+clock, in one request, scheduled inside VirtualDJ:
+
+```go
+// Bring deck 2 in over 16 beats on the equal-power law, then take deck
+// 1's bass out over the last 4.
+c.Apply(ctx,
+	vdjscript.Deck(2).Ramp(vdjscript.Volume, 0, 1, 16, vdjscript.RampOptions{Shape: dj.In(dj.EqualPower)}),
+	vdjscript.Deck(1).AfterBeats(12, vdjscript.Deck(1).Ramp(vdjscript.StemSlider(vdjscript.Bass), 0.5, 0, 4, vdjscript.RampOptions{})),
+)
+```
+
+A newer ramp of the same slider cancels an older one, and `StopRamp`
+freezes it where it is: each step fires only while a per-slider
+generation variable still names its ramp. `Apply` verifies the end value
+once the ramp has had time to run at the deck's BPM.
+
+VDJScript gotcha, found live: `a ? b : c & d` puts `& d` inside the else
+branch, so `d` never runs when `a` is true. The library always
+parenthesises conditionals.
+
+### Acting on the beat from Go
+
+When a program must decide at the last moment, `Clock` fits a playing
+deck's beat position to the local clock and `Clock.At` sends actions to
+land on a given beat: half a round trip early, refitted every 4 s, and
+refused with `ErrJumped` after a goto, loop or restart. Measured landings
+were within ±8 ms. Fit before the first event; a lazy fit landed 23.6 ms
+late.
+
+`MeasureKicks` and `LockKicks` line up two beat-matched decks by their
+real kicks, not their grids. They fold each deck's pre-fader kick-stem
+level onto the beat (silent at volume 0), compare the attacks, and
+nudge with exact relative gotos until within tolerance, reporting when a
+lock did not converge.
+
+## Making a record ready
+
+`LineUp` loads a record onto a paused deck and returns when it is ready
+to play. It waits for the analysis, resets the deck to a clean slate at
+the volume you choose, applies tempo and key, parks on a beat (negative
+for a pickup) or a hot cue, and optionally waits for stems. Everything is
+read back, and it refuses a playing deck.
+
+`CleanSlate`, `Snapshot` and `Restore` manage everything a previous record
+can leave behind: EQ, filter, gain, every stem slider and stem mute pad
+(separate state from the sliders), effects, key shift, key lock, loop,
+reverse, slip and prelisten. They read the deck first and write only what
+differs, so toggles are never flipped blindly, in one request, then read
+back and retry once. `DryRun` reports without writing.
+
+Stems: `SetStemsMode` chooses what VirtualDJ does when a record without
+prepared stems loads. The library recommends `StemsAlways`: separate on
+load and, with `stemsSavedStems` on Automatic, save the result as prepared
+stems. VirtualDJ's default, `StemsPrepared`, only offers to prepare stems
+in a prompt on screen, and an unanswered prompt prepares nothing.
+`Stems` reads whether a deck has stems, prepared stems, and stems ready
+at the playhead.
+
+## The arithmetic of mixing
+
+Package [`dj`](dj) is pure functions for deciding and timing moves, for
+any DJ software. Conventions are labelled as conventions, with sources.
+
+- Keys: parse VirtualDJ, Camelot and Open Key notation; the Camelot
+  wheel; `Relate` (same, adjacent, relative, diagonal, whole-tone and
+  semitone energy moves, clash); `BestShift`, the smallest transposition
+  that makes two records compatible; and `Sounding`, the key a listener
+  actually hears. That is the native key plus the deck's key shift, plus
+  the pitch change from tempo without key lock. Never trust a deck's key
+  label.
+- Tempo: semitones ↔ speed ratio, `MatchTempo` with half and double time.
+- Grids: `Phase` between decks, bars and phrases on a verified downbeat,
+  the next phrase line, `Snap` and `Entry` for pickups.
+- Levels: dB, the linear, equal-power and cut crossfade laws, and
+  loudness matching with a true-peak ceiling.
+- `Ramp` step plans, and `FindLoops`, which ranks grid-aligned loop
+  candidates by how well each bar repeats L bars later.
+- `Fold`, `Onset` and `Peak` for beat-phase profiles.
+
 ## Latency
 
 VirtualDJ processes one Network Control request at a time. On loopback, a
@@ -127,11 +210,22 @@ control against VirtualDJ 2026.
 | Scheduling | `After`, `Deck.AfterBeats`*, `Repeat`*, `StopRepeat`*, `SetVar`, `Var` |
 | Hot cues | `SetHotCue`, `NameHotCue`, `DeleteHotCue`, `JumpToHotCue`; read with `HotCue`, `HotCues` |
 | Effects | `SelectEffect`, `SetEffect`, `SetEffectSlider`, `EffectsOff`; read with `EffectLayout` |
-| Reads | `State`, `Mixer`, `QueryMany`, `Query` |
+| Ramps | `Deck.Ramp`, `Deck.Crossfade`, `Deck.StopRamp` |
+| Readiness | `LineUp`, `CleanSlate`, `Snapshot`, `Restore`, `Stems`, `SetStemsMode` |
+| Timing | `Clock`, `Clock.At`, `MeasureKicks`, `LockKicks` |
+| Reads | `State`, `Mixer`, `Read`, `QueryMany`, `Query` |
 | Settings | `Setting`, `SetSetting` (live, verified by read-back) |
 
 \* Not verifiable by read-back: the move is smaller than read-back jitter,
 or it is sound rather than state.
+
+Every documented verb has a typed constant, such as `VerbSamplerPlay`, whose
+doc comment gives its impact, its live-probe status, its typed wrapper and a
+link to its entry in VirtualDJ's manual. `Run`, `Deck.Run`, `Get`,
+`Deck.Get` and `Read` build any verb from typed arguments (`Int`, `Num`,
+`Signed`, `Percent`, `Beats`, `Millis`, `Switch` and `Str`). `WithImpacts`
+makes a client refuse, before sending, any script containing a verb
+outside the allowed impacts, including hand-written ones.
 
 Anything else in VDJScript is available. [VERBS.md](VERBS.md) lists every
 documented verb with its `Impact` (read, script, deck, audience, monitor,
