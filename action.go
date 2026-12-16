@@ -28,6 +28,7 @@ type check struct {
 	want    string        // human description of the expected state
 	timeout time.Duration // overrides the client's verify timeout
 	delay   time.Duration // the action is scheduled this far ahead
+	beats   float64       // or this many beats ahead, at the BPM read last in before
 }
 
 // Script returns the VDJScript text, or "" when the action is invalid.
@@ -138,6 +139,13 @@ func (c *NetworkControl) Apply(ctx context.Context, actions ...Action) error {
 	}
 	for i := range ps {
 		ps[i].before = preVals[ps[i].readAt : ps[i].readAt+ps[i].n]
+		if b := ps[i].c.beats; b > 0 {
+			bpm, ok := num(ps[i].before[len(ps[i].before)-1])
+			if !ok || bpm <= 0 {
+				return fmt.Errorf("vdjscript: no BPM to time %q", ps[i].script)
+			}
+			ps[i].c.delay = time.Duration(b * 60 / bpm * float64(time.Second))
+		}
 	}
 	if _, err := c.Execute(ctx, script); err != nil {
 		return err

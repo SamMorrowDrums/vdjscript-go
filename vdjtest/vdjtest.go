@@ -47,6 +47,7 @@ func NewServer() *Server {
 			"get_time 'total' 1000": "0", "volume": "1", "gain": "0.5", "filter": "0.5", "masterdeck": "no", "sync": "no",
 			"loop": "no", "get_loop": "4", "eq_low": "0.5", "eq_mid": "0.5", "eq_high": "0.5",
 			"get_filepath": "", "get_title": "", "get_artist": "", "get_key": "",
+			"reverse": "no", "slip_mode": "no", "pfl": "no", "loop_roll": "no", "censor": "no",
 		} {
 			s.vals[p+k] = v
 		}
@@ -233,11 +234,33 @@ func (s *Server) chain(parts []string) bool {
 			}
 			continue
 		}
+		if c, ok := strings.CutPrefix(a, "(var_equal "); ok && strings.HasSuffix(c, ")") {
+			// (var_equal 'name' value ? action : action)
+			cond, branches, ok := strings.Cut(strings.TrimSuffix(c, ")"), " ? ")
+			yes, no, ok2 := strings.Cut(branches, " : ")
+			name, val, ok3 := strings.Cut(cond, " ")
+			if !ok || !ok2 || !ok3 {
+				return false
+			}
+			b := no
+			if s.vals["get_var "+name] == val || s.num("get_var "+name) == mustFloat(val) {
+				b = yes
+			}
+			if b != "nothing" && !s.exec(b) {
+				return false
+			}
+			continue
+		}
 		if !s.exec(a) {
 			return false
 		}
 	}
 	return true
+}
+
+func mustFloat(s string) float64 {
+	f, _ := strconv.ParseFloat(s, 64)
+	return f
 }
 
 func (s *Server) duration(prefix, arg string) (time.Duration, bool) {
@@ -328,7 +351,7 @@ func (s *Server) exec(a string) bool {
 			return false
 		}
 		s.vals[p+"get_key_modifier"] = arg
-	case "key_lock", "masterdeck", "sync":
+	case "key_lock", "masterdeck", "sync", "reverse", "slip_mode", "pfl", "loop_roll", "censor":
 		v, ok := yes(arg)
 		if ok {
 			s.vals[p+verb] = v
