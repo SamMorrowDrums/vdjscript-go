@@ -22,3 +22,18 @@ func TestVerbsPageIsCurrent(t *testing.T) {
 		t.Fatal("VERBS.md is stale; run go generate")
 	}
 }
+
+func TestConstantsAreCurrent(t *testing.T) {
+	c, err := vdjscript.Default()
+	if err != nil {
+		t.Fatal(err)
+	}
+	src, err := Constants(c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile("../../verbs_gen.go")
+	if err != nil || string(got) != string(src) {
+		t.Fatal("verbs_gen.go is stale; run go generate")
+	}
+}

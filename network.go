@@ -63,6 +63,7 @@ type NetworkControl struct {
 	http          *http.Client
 	retries       int
 	verifyTimeout time.Duration
+	allowed       map[Impact]bool
 }
 
 // Option configures a NetworkControl.

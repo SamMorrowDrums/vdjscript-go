@@ -93,6 +93,9 @@ func (c *NetworkControl) Do(ctx context.Context, actions ...Action) error {
 	if err != nil {
 		return err
 	}
+	if err := c.admit(script); err != nil {
+		return err
+	}
 	_, err = c.Execute(ctx, script)
 	return err
 }
@@ -106,6 +109,9 @@ func (c *NetworkControl) Do(ctx context.Context, actions ...Action) error {
 func (c *NetworkControl) Apply(ctx context.Context, actions ...Action) error {
 	script, err := join(actions)
 	if err != nil {
+		return err
+	}
+	if err := c.admit(script); err != nil {
 		return err
 	}
 	type pending struct {
