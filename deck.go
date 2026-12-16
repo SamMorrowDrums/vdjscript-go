@@ -47,7 +47,7 @@ func (d Deck) slider(verb string, v float64) Action {
 	if !ok {
 		return invalid("%s %v outside 0..1", verb, v)
 	}
-	return d.action(verb+" "+arg, &check{reads: []string{verb}, ok: near(v, sliderTolerance), want: fmt.Sprintf("%s %.2f", verb, v)})
+	return d.action(verb+" "+arg, &check{reads: []string{verb}, ok: near(v, sliderTolerance), want: fmt.Sprintf("%s %.2f", verb, v)}).with(Gesture{Deck: d, Control: verb, Value: v})
 }
 
 // SetVolume moves the channel fader: 0 is silent, 1 is full.
@@ -117,7 +117,7 @@ func (d Deck) SetTempo(percent float64) Action {
 		return invalid("tempo %v%% outside 0..200", percent)
 	}
 	return d.action("pitch "+strconv.FormatFloat(percent, 'f', -1, 64)+"%",
-		&check{reads: []string{"get_pitch_value"}, ok: near(percent, 0.011), want: fmt.Sprintf("tempo %.2f%%", percent)})
+		&check{reads: []string{"get_pitch_value"}, ok: near(percent, 0.011), want: fmt.Sprintf("tempo %.2f%%", percent)}).with(Gesture{Deck: d, Control: "pitch", Value: percent})
 }
 
 // SetKey shifts the key by semitones from the record's own: 0 restores it.
@@ -187,14 +187,43 @@ func (d Deck) Nudge(by time.Duration) Action {
 	return d.action(fmt.Sprintf("nudge %+dms", m), nil)
 }
 
-// Scratch moves the playhead by a signed time like a hand on the platter.
-// Not verified, for the same reason as Nudge.
+// Scratch jumps the playhead by a signed time. Verified on a paused deck:
+// scratch +100ms moves it exactly 100 ms. It is one jump, not a hand
+// movement; for scratching use Touch and Wheel.
 func (d Deck) Scratch(by time.Duration) Action {
 	m := ms(by).Milliseconds()
 	if m == 0 || m < -4000 || m > 4000 {
 		return invalid("scratch %v must be nonzero and within ±4s", by)
 	}
 	return d.action(fmt.Sprintf("scratch %+dms", m), nil)
+}
+
+// WheelUnitsPerMS is how many touchwheel units move the record by one
+// millisecond over Network Control, measured on VirtualDJ 2026 (about
+// 0.023 ms per unit; 10000 units moved a paused deck 226 to 249 ms).
+const WheelUnitsPerMS = 1 / 0.023
+
+// Touch puts a hand on the platter (on) or lifts it (off). While touched a
+// playing record stops and follows Wheel; lifted, it plays on from where
+// the hand left it. Verified on a playing deck.
+func (d Deck) Touch(on bool) Action {
+	return d.action("touchwheel_touch "+onOff(on), nil)
+}
+
+// Wheel turns the platter by a signed amount of record time, as a hand
+// does while scratching: forward plays that much of the record, back
+// rewinds it. On a touched deck the record follows exactly; untouched,
+// it bends a playing record or moves a paused one. Over Network Control
+// each call takes about 12 ms, so a gesture plays as audible steps; over
+// MIDI (midi.Port) the same gesture is sent as a smooth jog stream.
+// Verified on paused and playing decks.
+func (d Deck) Wheel(by time.Duration) Action {
+	ms := float64(by) / float64(time.Millisecond)
+	if ms == 0 || ms < -2000 || ms > 2000 {
+		return invalid("wheel %v must be nonzero and within ±2s", by)
+	}
+	units := int(math.Round(ms * WheelUnitsPerMS))
+	return d.action(fmt.Sprintf("touchwheel %+d", units), nil).with(Gesture{Deck: d, Control: "wheel", Value: ms})
 }
 
 // Backspin spins the record back over a number of beats. The deck keeps
@@ -236,6 +265,15 @@ func (d Deck) loopScale(verb string, factor float64) Action {
 
 // HalveLoop halves the loop length.
 func (d Deck) HalveLoop() Action { return d.loopScale("loop_half", 0.5) }
+
+// MoveLoop shifts the active loop by a signed number of beats, keeping its
+// length. Not verified.
+func (d Deck) MoveLoop(beats float64) Action {
+	if !finite(beats) || beats == 0 || math.Abs(beats) > 1024 {
+		return invalid("loop move %v must be nonzero and within ±1024", beats)
+	}
+	return d.action("loop_move "+strconv.FormatFloat(beats, 'f', -1, 64), nil)
+}
 
 // DoubleLoop doubles the loop length.
 func (d Deck) DoubleLoop() Action { return d.loopScale("loop_double", 2) }

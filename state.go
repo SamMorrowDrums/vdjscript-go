@@ -261,7 +261,7 @@ func global(verb string, v float64) Action {
 	if !ok {
 		return invalid("%s %v outside 0..1", verb, v)
 	}
-	return Action{script: verb + " " + arg, checks: []check{{reads: []string{verb}, ok: near(v, sliderTolerance), want: fmt.Sprintf("%s %.2f", verb, v)}}}
+	return Action{script: verb + " " + arg, checks: []check{{reads: []string{verb}, ok: near(v, sliderTolerance), want: fmt.Sprintf("%s %.2f", verb, v)}}}.with(Gesture{Control: verb, Value: v})
 }
 
 // MixerState is the global mixer.

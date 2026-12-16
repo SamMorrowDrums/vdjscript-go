@@ -29,6 +29,9 @@ type Clock struct {
 	// Late shifts every send later; sending half a round trip early was
 	// measured to land about 10 ms before the beat.
 	Late time.Duration
+	// FastLead is how early At sends actions the fast path carries; they
+	// apply within a millisecond of sending, so it is 0 by default.
+	FastLead time.Duration
 }
 
 // ErrNotPlaying is returned when a Clock's deck is not advancing.
@@ -134,6 +137,7 @@ func (k *Clock) At(ctx context.Context, beat float64, actions ...Action) (float6
 	if err := k.c.admit(script); err != nil {
 		return 0, err
 	}
+	fast := k.c.carried(actions)
 	if k.b == 0 {
 		if err := k.Fit(ctx, 9); err != nil {
 			return 0, err
@@ -141,6 +145,9 @@ func (k *Clock) At(ctx context.Context, beat float64, actions ...Action) (float6
 	}
 	for {
 		send := k.TimeOf(beat).Add(-(k.rtt/2 - k.Late))
+		if fast {
+			send = k.TimeOf(beat).Add(-k.FastLead)
+		}
 		wait := time.Until(send)
 		if time.Since(k.fitted) > refitEvery && wait > 600*time.Millisecond {
 			predicted := k.Beat()
@@ -164,7 +171,6 @@ func (k *Clock) At(ctx context.Context, beat float64, actions ...Action) (float6
 			}
 		}
 		sent := k.Beat()
-		_, err := k.c.Execute(ctx, script)
-		return sent, err
+		return sent, k.c.send(ctx, script, actions)
 	}
 }

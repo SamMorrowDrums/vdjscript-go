@@ -64,6 +64,7 @@ type NetworkControl struct {
 	retries       int
 	verifyTimeout time.Duration
 	allowed       map[Impact]bool
+	fast          FastPath
 }
 
 // Option configures a NetworkControl.

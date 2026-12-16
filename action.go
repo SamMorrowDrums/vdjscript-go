@@ -16,9 +16,92 @@ func isControl(r rune) bool { return unicode.IsControl(r) }
 // directly: an invalid argument is carried in the Action and returned by
 // Do or Apply, so actions compose without error plumbing.
 type Action struct {
-	script string
-	checks []check
-	err    error
+	script  string
+	checks  []check
+	err     error
+	gesture *Gesture
+}
+
+// Gesture is a continuous control move: a slider set to a value, on one
+// deck or (Deck 0) on the mixer. The slider builders (Deck.SetVolume,
+// SetGain, SetFilter, SetEQ, SetStem, SetEffectSlider, SetTempo,
+// SetCrossfader, SetMasterVolume) record one, so a FastPath (such as
+// package midi) can carry the musical value rather than the VDJScript
+// text. Wrapped and scheduled actions (After, AfterBeats, Ramp) have none.
+type Gesture struct {
+	Deck Deck // 0 for the mixer
+	// Control is the VDJScript verb: "volume", "gain", "filter", "eq_low",
+	// "stem 'Bass'", "effect_slider 1 2", "crossfader", "master_volume",
+	// "pitch" for tempo, or "wheel" for a platter turn.
+	Control string
+	// Value is the slider position from 0 to 1, except for "pitch", where
+	// it is the tempo as a percentage of the record's own (100 is
+	// original), and "wheel", where it is the signed record time the
+	// platter turns by, in milliseconds.
+	Value float64
+}
+
+// Gesture returns the action's gesture, if it is a single slider move.
+func (a Action) Gesture() (Gesture, bool) {
+	if a.err != nil || a.gesture == nil {
+		return Gesture{}, false
+	}
+	return *a.gesture, true
+}
+
+func (a Action) with(g Gesture) Action {
+	if a.err == nil {
+		a.gesture = &g
+	}
+	return a
+}
+
+// Doer sends actions without verifying them. *NetworkControl implements it
+// (over a fast path too, when one is set), and so does *midi.Port alone,
+// so musical code can be written once for either transport.
+type Doer interface {
+	Do(ctx context.Context, actions ...Action) error
+}
+
+var _ Doer = (*NetworkControl)(nil)
+
+// FastPath carries actions to VirtualDJ with less latency than Network
+// Control, such as a MIDI port (package midi). NetworkControl sends a
+// whole call through the fast path only when Carries accepts every
+// action in it, so a call is never split and order is kept; otherwise
+// the call goes over Network Control as usual. The impact guard
+// (WithImpacts) checks the call first either way, and Apply still reads
+// back over Network Control.
+type FastPath interface {
+	Carries(actions []Action) bool
+	Send(actions []Action) error
+}
+
+// WithFastPath sends calls whose actions f carries through f.
+func WithFastPath(f FastPath) Option { return func(c *NetworkControl) { c.fast = f } }
+
+// WithoutFastPath returns a copy of c that sends everything over Network
+// Control.
+func (c *NetworkControl) WithoutFastPath() *NetworkControl {
+	cp := *c
+	cp.fast = nil
+	return &cp
+}
+
+func (c *NetworkControl) carried(actions []Action) bool {
+	return c.fast != nil && c.fast.Carries(actions)
+}
+
+// send delivers an admitted script and its actions by the fastest route.
+func (c *NetworkControl) send(ctx context.Context, script string, actions []Action) error {
+	if c.carried(actions) {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		return c.fast.Send(actions)
+	}
+	_, err := c.Execute(ctx, script)
+	return err
 }
 
 type check struct {
@@ -97,8 +180,7 @@ func (c *NetworkControl) Do(ctx context.Context, actions ...Action) error {
 	if err := c.admit(script); err != nil {
 		return err
 	}
-	_, err = c.Execute(ctx, script)
-	return err
+	return c.send(ctx, script, actions)
 }
 
 // Apply runs actions like Do, then reads back every verifiable action in
@@ -147,7 +229,7 @@ func (c *NetworkControl) Apply(ctx context.Context, actions ...Action) error {
 			ps[i].c.delay = time.Duration(b * 60 / bpm * float64(time.Second))
 		}
 	}
-	if _, err := c.Execute(ctx, script); err != nil {
+	if err := c.send(ctx, script, actions); err != nil {
 		return err
 	}
 	if len(ps) == 0 {
