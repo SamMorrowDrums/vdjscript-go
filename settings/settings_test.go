@@ -83,8 +83,8 @@ func TestNestedBlocksAndUnknownOptionsAreNotEditable(t *testing.T) {
 	if err := f.Set("noSuchOption", "x"); !errors.Is(err, ErrUnknown) {
 		t.Fatalf("Set unknown = %v", err)
 	}
-	if len(f.Options()) != 7 {
-		t.Fatalf("%d options", len(f.Options()))
+	if len(f.Entries()) != 7 {
+		t.Fatalf("%d options", len(f.Entries()))
 	}
 }
 
@@ -136,7 +136,7 @@ func TestParsesARealInstallation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, o := range f.Options() {
+	for _, o := range f.Entries() {
 		if err := f.Set(o.Name, o.Value); err != nil {
 			t.Fatalf("round trip %q: %v", o.Name, err)
 		}

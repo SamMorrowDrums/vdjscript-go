@@ -1,0 +1,510 @@
+name,summary
+autoBPMMatch,Match the loaded song's tempo to the other deck.
+autoPitchLock,Lock both pitch sliders together once BPMs match.
+autoGain,How deck gain is set when a song loads.
+autoKey,Shift a loaded song's key to suit the other deck.
+autoCue,Where a deck parks when a song loads.
+smartPlay,Start playback at a position that keeps beats matched.
+smartPlayLimitPitchRange,Limit smartPlay tempo matching to nearby BPMs.
+smartCue,Shift cue jumps so the song stays beatmatched.
+smartLoop,Adjust new loop points so loops repeat seamlessly.
+autoBpmStabilizer,Hold fluid-grid tracks at a steady BPM during transitions.
+autoBpmStabilizerKeepBpmOnExit,Keep the stabilised BPM after a transition ends.
+autoBpmStabilizerMaxRange,Largest BPM difference the stabiliser will absorb.
+quantizeLoop,Snap new loops to the quantize grid.
+quantizeSetCue,Snap newly set cues to the quantize grid.
+quantizeScratch,Resync to the grid after releasing the jog wheel.
+globalQuantize,Grid size that quantized actions snap to.
+smartScratch,Mute audio while scratching backwards.
+cueLoopAutoSync,Quantize cue_loop to the beat.
+resetPitchOnLoad,Return pitch to zero when a song loads.
+resetEqOnLoad,Reset EQ and filter when a song loads.
+resetStemsOnLoad,Which stem states reset when a song loads.
+resetFXOnLoad,Turn effects off when a song loads.
+resetKeyOnLoad,Reset key shift when a song loads.
+resetGainOnLoad,Reset gain (and reapply autoGain) when a song loads.
+autoHeadphones,When headphone cueing follows the loaded or touched deck.
+pflOnSelect,Move headphone cueing to the selected deck.
+keyMatching,How far automatic key matching may shift a song.
+playMode,Behaviour of the play and stop buttons.
+cueMode,Behaviour of the cue button.
+hotcueMode,Whether hot cue buttons play or stutter.
+updateHotCueOnCueCombo,Hot cue pressed with CUE held overwrites that hot cue.
+hotcueSavesLoop,Hot cues set inside an active loop also store the loop.
+loopBackMode,Whether beat-count loops start or end at the play position.
+loopAutoMove,Carry an active loop along when jumping to a cue.
+loopDefault,Loop length used when none is given.
+loopRollDefault,Loop roll length used when none is given.
+beatjump,Distance the beatjump action moves.
+keepPlayingPastEnd,Keep playing silence after a song ends.
+keepPlayStatusOnLoadSong,Auto-play a song loaded onto a playing deck.
+eqMode,Algorithm the EQ knobs drive.
+defaultStemsEqMode,EQ algorithm used when stems EQ is chosen.
+eqModeDual,Use spare decks on 4-deck mixers for a second EQ type.
+stemsBleedMuteVocal,Fast-stems bleed allowed when muting vocals.
+stemsBleedMuteInstru,Fast-stems bleed allowed when muting instruments.
+stemsBleedOnlyVocal,Fast-stems bleed allowed when isolating vocals.
+stemsBleedOnlyInstru,Fast-stems bleed allowed when isolating instruments.
+stemsSplitLeftRight,"stems_split pairs decks 1-2 and 3-4 instead of 1-3, 2-4."
+vinylMode,Jog touch holds the record (vinyl) rather than nudging (CD).
+masterTempo,Key lock: tempo changes keep the original key.
+pitchRange,Range of the pitch slider.
+autoPitchRange,Widen pitch range when matching needs more.
+pitchResetSpeed,Speed at which pitch reset glides back to zero.
+faderStart,Start a deck when its volume fader is raised.
+faderStartStop,Stop a deck when its fader reaches zero (with faderStart).
+crossfaderCurve,Crossfader curve shape.
+crossfaderDisable,Disable the crossfader.
+crossfaderCustom,Saved custom crossfader curve.
+crossfaderHamster,Reverse the crossfader direction.
+levelfaderHamster,Reverse the channel volume faders.
+effects,Effects remembered in each deck's slots.
+fxLists,Named effect lists offered in the effect menu.
+fxListsCurrent,Effect list currently shown in the menu.
+fxShowLegacyIgnore,Show legacy ignore/move menus on old effect lists.
+internalPluginLocations,Locations of bundled plugins.
+masterEffects,Effects remembered in the master slots.
+mixFx,Mix effect applied when using the crossfader.
+pluginBanks,Saved effect banks.
+padsPagesOrder,Order of pad pages.
+padsPagesHidden,Pad pages hidden from the page selector.
+sixteenPadsMode,When the 16-pad layout is used.
+padsPagesChanged,Pad pages changed from controller defaults.
+padsSkinIndependent,Keep skin pads separate from controller pads.
+loopPadPage,Loop pad page selected on each deck.
+autoSortCues,Keep cue points in time order.
+autoBpmTransitionLength,Length of auto_bpm_transition.
+skinWaveformType,Main waveform style.
+skinOverviewType,Overview waveform style.
+skinWaveformScratchType,Vertical scratch waveform style.
+coloredWaveforms,Colour scheme for waveforms.
+waveUseFrequency,Colour waveforms by frequency instead of stems.
+waveGrayOnKill,Grey out removed stems on the shape waveform.
+showLyrics,Show lyrics on the waveform.
+lyricsWaveformSize,Scale of lyrics drawn on the waveform.
+getLyrics,Whether new tracks are analysed for lyrics.
+waveformCenter,Horizontal playhead position on the waveform.
+skinPlayheadShadow,Draw a shadow on the waveform playhead.
+showGridLines,Draw beat grid lines on rhythm and scratch waves.
+showBpmChangesAbove,Mark fluid-grid BPM changes larger than this.
+beatCounterRange,Span of the skin's beat counter.
+rhythmZoom,Zoom of the horizontal rhythm and scratch waves.
+scratchZoomVertical,Zoom of the vertical scratch wave.
+rhythmZoomSaved,Saved rhythm wave zoom.
+scratchZoomSaved,Saved scratch wave zoom.
+touchScreenMode,Apply touchscreen-friendly layout options.
+multiTouchTwoFingerScroll,Two-finger scrolling on touchscreens.
+onScreenKeyboard,When to show an on-screen keyboard.
+keyboardShowKeymapOverlay,Show key mapping overlay while holding modifiers.
+keyboardKeymapOverlayOnStickyKeys,Keep the key mapping overlay up with sticky keys.
+skinEmptyButtons,Show extra empty custom buttons on default skins.
+customButtons,Actions assigned to custom buttons and knobs.
+skin3FxLayout,Toggle between one 3-knob effect and three 1-knob effects.
+skin6FxLayout,Use the six 1-knob effects layout.
+vuMeter,What the level meters measure.
+clockDisplay,Clock format.
+dateFormat,Date format in the browser.
+cueDisplay,Label shown on hot cue buttons.
+savedLoopDisplay,Label shown on saved loop buttons.
+displayTime,Song time display mode.
+keyDisplay,Key notation: musical or Camelot-style harmonic.
+cpuMeter,What the CPU meter measures.
+hideSongInfo,Hide track title and artist on the skin.
+tooltip,Show tooltips.
+tooltipDelay,Hover time before a tooltip appears.
+showCoverForDragDrop,Show cover art while dragging files.
+RPM,Virtual record speed used for disc rotation.
+dialogsColorTheme,Light or dark theme for dialogs and menus.
+cleartype,Use ClearType text rendering.
+maximized,"Window mode: windowed, full desktop, or including taskbar."
+skin,Current skin file.
+skinPosition,Saved skin window position.
+skinWindows,Saved skin window layout.
+skinPanels,Visibility of skin panels.
+skinTextzones,Skin text zone state.
+skinSplitState,Skin split view sizes.
+skinRacks,Skin rack state.
+coloredWaveformsDynamicStems,Recolour waveforms as stems are muted or boosted.
+audioAutoDetect,Watch for known sound cards being plugged in.
+exclusiveAudioAccess,Take exclusive control of the sound card.
+splitHeadphones,"Master in one headphone ear, cue in the other."
+equalizerInHeadphones,Apply deck EQ to the headphone cue.
+headphonesGain,Headphone output gain.
+prelistenOutput,Deck used for prelisten audio; 0 picks one off air.
+boothMicrophone,Send the microphone to the booth output.
+microphoneToMaster,Send the microphone to the master output.
+metronomeVolume,BPM editor metronome volume.
+gainSliderIncludesAutoGain,Gain knob shows 100% at the automatic gain.
+faderCurve,Volume fader curve from linear to logarithmic.
+zeroDB,Master headroom that lowers mix volume.
+rampStartTime,Simulated turntable spin-up time.
+rampStopTime,Simulated turntable brake time.
+rampScratchTime,Simulated platter response when touched.
+equalizerFrequencySpread,EQ band width: narrow or fully killing.
+equalizerLowFrequency,Low EQ band centre frequency.
+equalizerMidFrequency,Mid EQ band centre frequency.
+equalizerHighFrequency,High EQ band centre frequency.
+filterDefaultResonance,Filter resonance amount.
+fxProcessing,Process effects before or after the faders.
+useVideoSkin,Enable video skins.
+videoSkin,Current video skin.
+showVideoSkinOnPreview,Show the video skin in the skin's video preview.
+videoLogo,Show a logo on the video output.
+videoLogoImage,Image used for the video logo.
+videoLogoSize,Video logo size.
+videoLogoPosition,Video logo corner.
+videoCrossfader,How the video crossfader relates to the audio one.
+videoVolumeLink,Volume faders also fade video.
+videoTransition,Video transition plugin.
+videoTransitionList,Transitions offered in the menu.
+videoRandomTransition,Pick a random video transition each time.
+videoFx,Loaded video effect plugin.
+videoAudioOnlyVisualisation,Visualisation used for audio-only songs.
+letterBoxing,How video aspect mismatches are handled.
+videoFPS,Video engine frame rate.
+videoMicroFrames,Interpolate frames at low playback speeds.
+videoResampleQuality,Video scaling quality.
+videoShaderQuality,Visualisation shader quality.
+videoUseDXVA,Use hardware video decoding.
+videoDriver,Video driver in use (informational).
+videoMaxMemory,Limit on video memory used.
+videoDelay,Offset of video output against audio.
+videoWindowAlwaysOnTop,Keep the video window above others.
+videoWindowPosition,Saved video window positions.
+videoCreateLinkOnDrop,Dropping video on audio creates a video edit.
+startVideoOnLoad,Open the video window when a video loads.
+lyricsCensoredWords,Words to censor in lyrics.
+lyricsCensorMatching,How censored words are matched.
+lyricsCensorVideo,Mask censored words in lyrics and karaoke video.
+lyricsCensorAudio,Censor the audio of censored words.
+karaokeBackground,What karaoke shows between songs.
+karaokeBackgroundMusic,Background music source between karaoke songs.
+karaokeBackgroundImage,Image shown between karaoke songs.
+karaokeBackgroundVolume,Background music volume between karaoke songs.
+karaokeVideoSkin,Video skin used in karaoke mode.
+karaokeSkipSilence,Skip trailing silence of karaoke songs.
+karaokeAutoRemovePlayed,Remove played songs from the karaoke list.
+karaokeDualDeck,Play karaoke and background music on separate decks.
+mixerOrder,Left-to-right deck order on 4-deck controllers.
+controllerTakeoverMode,How controller knobs take over when out of step.
+controllerTakeoverModePitch,How a controller pitch fader takes over when out of step.
+touchWheelBackspin,Releasing a backward-spinning jog wheel keeps scratching (backspin).
+touchWheelForwardspin,Releasing a forward-spinning jog wheel keeps scratching.
+touchWheelSpinThreshold,Release speed needed to trigger a backspin or forward spin.
+jogSensitivityScratch,Jog wheel sensitivity when scratching.
+jogSensitivityCue,Jog wheel sensitivity when cueing.
+jogSensitivityBend,Jog wheel sensitivity when pitch bending.
+jogVibrationProtection,Ignore small jog movements that drift a paused track.
+motorWheelInstantPlay,Motorised platters play at full speed immediately.
+motorWheelInstantStop,Motorised platters stop audio immediately on pause.
+motorWheelSmoothPercent,Smoothing of motorised platter speed.
+motorWheelLockTime,Ignore motor platter movement after play or stop.
+controllerRefreshRate,Minimum time between controller refreshes.
+controllerWaveFormZoom,Waveform zoom on controllers with screens.
+disableBuiltInDefinitions,Ignore the built-in controller definitions.
+createMidiLog,Write a diagnostic log of controller messages.
+midiLogLevel,Detail of the controller log.
+showControllersSubDevices,List controller sub-devices separately (development).
+controllersCustomization,Undocumented controller customisation state.
+djcButtons,Undocumented controller button state.
+controllerState,Undocumented controller state.
+controllerMenu,Undocumented controller menu state.
+timecodeMode,How needle drops on timecode move the song.
+timecodeType,Timecode vinyl or CD format.
+timecodeLeadInTime,Skip a worn section at the start of the record.
+timecodeAntiSkip,Grooves of needle skip absorbed in smart mode.
+timecodeNeedleDropSync,Confirm position after a needle drop before playing.
+timecodePitchSliderIgnoreBend,Keep the timecode pitch display steady while bending.
+timecodeSilence,Signal level treated as a stopped record.
+timecodeCalibrationVolume,Measured timecode input level from calibration.
+timecodeCalibrationPhase,Measured timecode stereo and phase inversion.
+samplerBank,Loaded sample bank.
+samplerTriggerMode,How pressing a sampler pad plays its sample.
+samplerDefaultLoopMode,Sync mode for newly recorded sampler loops.
+samplerForceNbColumns,Fixed column count for sideview sampler pads.
+samplerSpanAcrossDecks,Split 16-sample banks across two decks.
+samplerExportLossless,Save recorded samples as FLAC rather than OGG.
+samplerDontSaveSource,Omit the source file path from recorded samples.
+samplerRootFolder,Folder where samples are stored.
+samplerHideDefaultBanks,Hide the bundled sample banks.
+samplerHideLegacyBanks,Hide old version 8 sample banks.
+samplerOutputDeck,Where sampler audio is routed; 0 means master.
+samplerApplyEffectsOnDeckOutput,Apply the target deck's FX and EQ to the sampler.
+samplerVideoVolumeLink,Video samples fade with sample volume.
+autoSideview,Show the sampler sideview when the bank changes.
+samplerImageSize,Image size on sampler pads.
+samplerHeadphones,Let the sampler be heard in headphones.
+samplerShowEffects,Show the effects bar in the sampler sideview.
+samplerShowWaveform,Show sample waveforms in the sampler sideview.
+samplerIndependentDeckBanks,Give each deck and master its own sample bank.
+samplerRecordStemsPads,Stems each pad records in stemSwap banks.
+samplerRecordLength,Length or loop mode for stem pad recordings.
+shoutoutStyle,Delivery style of shoutouts.
+shoutoutVoice,"Shoutout voice: Male, Female, or a numbered voice."
+shoutoutOver,How the music makes room for shoutouts.
+fileFormats,File extensions the browser shows.
+rootFoldersLocation,Root folders listed in the folder tree.
+browserShortcuts,Folders pinned to the browser toolbar.
+browserShortcutsIcons,Icons for the pinned folders.
+browserShortcutsCustomIconFile,Custom icon sheet for pinned folders.
+browserShortcutsDefaultIcon,Icon for new shortcuts; -1 asks.
+iTunesDatabaseFile,iTunes library file.
+seratoFolder,Serato crates folder.
+traktorFolder,Traktor library folder.
+rekordboxFolder,rekordbox library location.
+importV7Databases,Import pre-version-8 databases.
+ignoreDrives,Drives skipped when looking for databases.
+readOnly,Never modify the databases on drives.
+searchInFolder,List current-folder hits first in search.
+searchInDB,Include the whole database in search.
+searchInContentUnlimited,Include ContentUnlimited in search.
+searchInOnlineCatalogs,Include online catalogues in search.
+folderSearch,Show a search box above the folder list.
+folderSearchOptions,Sources the folder search covers.
+folderSearchAdditionalListFolders,Extra folders searched for lists.
+ContentUnlimitedWhenEmpty,Undocumented: use ContentUnlimited when local search is empty.
+OnlineCatalogsWhenEmpty,Undocumented: use online catalogues when local search is empty.
+ContentUnlimitedCatalogs,Undocumented ContentUnlimited catalogue selection.
+OnlineCatalogs,Undocumented online catalogue selection.
+onlineCatalogsContentPreference,Explicit or clean preference for online tracks.
+showMusic,Browser filter for audio tracks.
+showVideo,Browser filter for video tracks.
+showKaraoke,Browser filter for karaoke tracks.
+searchFields,Bit set of fields the search uses.
+browserColumns,Columns in each browser view.
+browserSort,Sort column in each browser view.
+browserGridColumns,Columns in grid views.
+infoviewColumns,Fields shown in the info panel.
+showHorizontalSideList,Show the old horizontal sidelist.
+lockFolderOrder,Stop folders being reordered by dragging.
+keepSortOrder,Keep the sort order when changing folder.
+rememberRecurse,Remember recursive view per folder.
+browserSearchByFirstLetter,Typing in the browser jumps to matching songs.
+lastSelectedFolder,Folder selected last session.
+coverFlow,Cover flow display style.
+lastTrackListDate,Last date written to the tracklist file.
+historyDelay,Play time before a song counts as played.
+writeHistory,Record history and play counts.
+prelistenVisible,Show prelisten in the info panel.
+prelistenStopOnChange,Stop prelisten when selecting another file.
+prelistenStartPos,Prelisten start point as a fraction; -1 for default.
+autoSearchDB,Add browsed songs to the search database.
+showZipKaraoke,Look inside zip files for karaoke.
+showM3UAsFolders,Show m3u playlists as subfolders.
+fontSize,Browser font size scale.
+browserPadding,Spacing around browser rows.
+browserBPMDigits,Decimal places for BPM in the browser.
+savePlaylist,"Keep automix, sidelist and karaoke lists between sessions."
+saveUnplayedToSidelist,Send loaded-but-unplayed songs to the sidelist.
+removePlayedFromSidelist,Drop played songs from the sidelist.
+browserTextFit,How long text fits in browser cells.
+tracklistFormat,Line format for the tracklist file.
+shellIcons,Use system folder icons.
+sideviewShortcuts,Folders with sideview shortcut buttons.
+sideViewShortcutsHidden,Undocumented hidden sideview shortcuts.
+sideView,Sideview shown last session.
+gridView,Show file lists as a grid.
+triggerPadView,Show the sideview sampler as pads.
+sideViewReco,Recommendation panel mode.
+RemixesViewProvider,Undocumented provider for the remixes view.
+liveFeedbackProviders,Sources used for live feedback.
+logUnsuccessfulSearches,Log searches with no results.
+shazam,Undocumented Shazam integration state.
+chartsCountry,Country used for charts.
+filterFolderSplitGenreBySlash,Treat slashes as genre separators in filter folders.
+browserAutoZoom,Zoom browser rows on hover.
+browserFontSizeButtons,Show fine font size buttons.
+browserPreviousFoldersButton,Show a back-to-previous-folder button.
+browserDaysSongsAreNew,Days a file keeps the new icon.
+browserShowSideviewInLists,Show sideview lists under MyLists.
+disableHotplugForNewLists,New lists keep content on the main drive.
+disableDuplicateForNewLists,New lists reject duplicates.
+browserAutoExportM3U,Mirror MyLists as m3u files.
+browserShowLegacyM3UPlaylists,Show old m3u playlists.
+browserAutoOpenNewDrive,Select newly plugged-in drives.
+cdjExportStemsConfig,Stem combinations available for CDJ export.
+cdjExportStems,Stem combinations exported to CDJ drives.
+cdjExportCompatibility,Oldest CDJ the exported database supports.
+cdjExportShowAllDrives,Show every USB drive under CDJ Export.
+cdjExportAutoSyncCues,Keep cues in sync with CDJ drives.
+cdjExportCuesAsMemoryPoints,Also export cues as memory points.
+quickFilters,Quick filters available.
+colorRules,Browser colour rules.
+user1FieldName,Label for user field 1.
+user2FieldName,Label for user field 2.
+favoriteGenres,Genres suggested first when editing.
+favoriteTags1,Tags suggested first for user field 1.
+favoriteTags2,Tags suggested first for user field 2.
+gridViewMaxColumns,Most columns in grid view.
+getTagsAuto,Read file tags when a new file is found.
+setTagsAuto,Write changes back to file tags.
+coverDownload,Download missing cover art.
+getTitleFromTags,Take title and artist from tags.
+getRatingFromTags,Take rating from tags.
+getCommentFromTags,Take comment from tags.
+getCuesFromTags,Import cue points from tags.
+getTagFromZip,Read tags from media inside zip files.
+getRemixWhenParsingFilenames,Parse a remix name from bracketed filenames.
+useKeyFromTag,Prefer the tag's key over analysed key.
+cleanTagsInDeckDisplay,Normalise tag text shown on decks.
+folderTreeDoubleClick,Double-clicking a folder in the tree.
+automixMode,Transition style automix uses.
+fadeLength,Fade length for fade-style automix; negative adds a gap.
+automixRepeat,Restart the automix list when it ends.
+automixAutoRemovePlayed,Remove played songs from the automix list.
+automixDualDeck,Automix across two decks and the crossfader.
+autoMixBeatMatchOnFade,Beatmatch close tempos during fade automix.
+automixSkipLength,Fade length when automix skips to another song.
+automixMaxLength,Longest a song plays in automix; 0 for no limit.
+automixDoubleClick,Double-clicking a song during automix.
+automixTempoMode,Tempo handling when automix moves to the next song.
+internetProxyURL,Proxy address.
+internetProxyPort,Proxy port.
+internetProxyUsername,Proxy user name.
+internetProxyPassword,Proxy password.
+internetLogin,Undocumented: signed-in account identifier.
+stayLoggedIn,Stay signed in between sessions.
+dontLogin,Skip signing in at start-up.
+oneTimeMsg,Undocumented one-time message state.
+checkUpdates,What to do when an update is available.
+earlyAccessUpdates,Receive early-access updates.
+sendHistory,Upload played history to the account.
+sendAnonymousStats,Send anonymous usage statistics.
+autoRefreshDRM,Renew DRM on downloaded catalogue tracks.
+liveFeedback,Show track recommendations from other DJs.
+liveFeedbackUseBpm,Favour recommendations with similar BPM.
+usageStats,Undocumented usage statistics.
+netsearchVideoQuality,Quality of downloaded catalogue videos.
+netsearchAudioQuality,Quality of downloaded catalogue audio.
+xiamiLogin,Undocumented Xiami sign-in.
+deezerAccessCode,Undocumented Deezer access token.
+deezerLoginStatus,Undocumented Deezer sign-in status.
+soundcloudRefreshCode,Undocumented SoundCloud refresh token.
+soundcloudAccessCode2,Undocumented SoundCloud access token.
+tidalRefreshCode,Undocumented TIDAL refresh token.
+tidalAccessCode2,Undocumented TIDAL access token.
+gdriveRefreshCode,Undocumented Google Drive refresh token.
+dropboxRefreshCode,Undocumented Dropbox refresh token.
+onedriveRefreshCode,Undocumented OneDrive refresh token.
+icloudRefreshCode,Undocumented iCloud refresh token.
+cloudDriveEngine,Storage service used by CloudDrive.
+cloudDriveSynchronization,CloudDrive sync direction.
+cloudDriveFullAccess,Browse the whole CloudDrive storage.
+cloudDriveSync,Folders synced to CloudDrive.
+cloudDrivePauseSync,Pause CloudDrive syncing.
+iRemote,Undocumented legacy remote toggle.
+iRemoteList,Undocumented legacy remote devices.
+iRemoteDefaultPort,Undocumented legacy remote port.
+vdjRemoteDevices,Remote app devices that reconnect automatically.
+vdjRemoteIPs,Manually entered remote addresses.
+os2l,Send beat data to OS2L lighting software.
+os2lDirectIp,Direct address of the OS2L lighting app.
+os2lBeatOffset,Timing correction for OS2L beats.
+oscPort,Port for incoming OSC; 0 disables.
+oscPortBack,Port OSC replies and subscriptions go to.
+oscInitSubscribe,OSC subscriptions made at start-up.
+askTheDJMonitoring,When AskTheDJ polls for requests.
+askTheDJFrequency,AskTheDJ polling interval.
+spotifyAudioQuality,Streaming audio quality.
+spotifySharedPlaylists,External shared playlists.
+sprftk,Undocumented streaming service refresh token.
+recordFile,File the mix is recorded to.
+recordFormat,Recording file format.
+recordQuality,Recording compression level.
+recordAutoStart,Start recording when a deck plays.
+recordWaitForSound,Begin recording only once sound is playing.
+recordPauseOnSilence,Pause recording during long silences.
+recordOverwrite,What to do when the recording file exists.
+recordAutoSplit,Start a new file at each crossfader switch.
+recordWriteCueFile,Write a cue sheet beside the recording.
+recordVideoResolution,"Video recording resolution, such as 1280x720."
+recordVideoHardwareAcceleration,Hardware encoder for video recording.
+recordMicrophone,Include the microphone in recordings and broadcasts.
+recordBitDepth,Recording bit depth.
+recordVideoFps,Video recording frame rate.
+recordVideoCodec,Video recording codec.
+broadcastMode,Where broadcasts go.
+broadcastVideoQuality,Video broadcast compression level.
+broadcastVideoQualityCustom,Custom video broadcast resolution and bitrates.
+broadcastServer,Radio server to broadcast to.
+broadcastDirectFormat,Direct broadcast stream format.
+broadcastDirectPort,Direct broadcast port.
+broadcastDirectQuality,Direct broadcast encoding quality.
+broadcastDirectMaxClients,Most simultaneous direct-broadcast listeners.
+broadcastDirectName,Direct broadcast title.
+broadcastSongInfo,Send track titles to listeners.
+broadcastSongInfoFormat,Format of titles sent to the server.
+podcastName,Podcast title.
+broadcastVideoProvider,Video broadcast service.
+broadcastVideoURL,Video broadcast server addresses.
+broadcastVideoKey,Video broadcast stream keys.
+language,Interface language file.
+loadSecurity,Guard against loading onto a playing deck.
+endOfSongWarning,Time left when the end-of-song warning shows.
+autoDiscMarker,Reset the disc marker at cue points.
+sandboxSplitHeadphones,Sandbox master and cue split across headphone ears.
+sandboxPreviewOnly,Sandbox mirrors only position; mixer changes stay live.
+VDJScriptGlobalVariables,Undocumented saved script variables.
+crashGuard,Restart VirtualDJ silently after a crash.
+crashReportLevel,Crash dump detail requested by support.
+poiEditorShowAll,Show system POIs in the POI editor.
+poiEditorSnap,Snap POIs to beats in the POI editor.
+database,Undocumented database state.
+lastUsedBuild,Undocumented last build run.
+lastUse,Undocumented last use time.
+timestamp,Undocumented timestamp.
+guid,Undocumented installation identifier.
+nonColoredPoi,Default colour for uncoloured cues and POIs.
+colorPicker,Colour picker style.
+colorPickersystemCustom,Undocumented custom colours for the system picker.
+lightShowProgram,Undocumented controller light show program.
+settingPage,Settings page opened last.
+showTutorials,Undocumented: show tutorials.
+shopDemoMode,Undocumented shop demo mode.
+dontShowAgain,Dialogs suppressed by the user.
+autoUpdateFailedCount,Undocumented failed update count.
+autoUpdateFailedSvn,Undocumented failed update build.
+autoUpdateFailedTime,Undocumented failed update time.
+vstFxFolder,Folder holding VST3 effects.
+showTipOfTheDay,Show new tips of the day.
+tipOfTheDayAlreadySeen,Tips already dismissed.
+skinStarterTip,Skin starter tip state.
+limitedEdition,Undocumented limited edition mode.
+forceLite,Undocumented forced lite mode.
+startOfDayHour,Hour a new tracklist day begins.
+eventSchedule,Undocumented event schedule.
+automaticDatabaseBackupPeriod,Days between database backups; 0 disables.
+databaseBackupLast,Undocumented last backup time.
+databaseBackupLocation,Folder for database backups.
+watchFolders,Folders scanned for new files at start-up.
+fluidAnalysis,Run fluid beat grid analysis automatically.
+fluidRange,"BPM range for fluid grid detection, such as 60-180."
+fluidSensitivity,Fluid grid beat precision against stability.
+fluidDownbeatSensitivity,Stable downbeats needed before a downbeat change.
+guid2,Undocumented second installation identifier.
+actionEditorDefaultView,Default view in the action editor.
+aiPromptQuality,AIPrompt speed against depth.
+stemsRealtimeSeparation,When and how stems are separated.
+stemsSavedStems,Save prepared stems after real-time separation.
+stemsFix,Bit set of stem workarounds for slower computers.
+stemsSavedFolder,Folder for prepared stems files.
+stemsFixExtra,Undocumented extra stem workarounds.
+stemsSpeed,Undocumented measured stems separation speed.
+skinUseLowPowerGPU,Render the skin on the low-power GPU.
+skinFPS,Skin refresh rate.
+sampleRate,Internal sample rate.
+latency,Audio buffer latency.
+maxPreloadLength,"Longest song fully preloaded; -1 always, 0 automatic."
+maxStemLength,Longest song whose stems are preloaded; -1 always.
+pitchQuality,"Time-stretch algorithm quality, 1 to 4."
+scratchFilterQuality,Scratch resampling quality.
+songLoadPriority,Song loading priority to avoid dropouts.
+experimentalBeatAnalyzer,Use the experimental beat analyser.
+experimentalSkinEngine,Experimental skin rendering engine.
+useOpengl,Undocumented OpenGL rendering toggle.
+experimentalWaveColors,Use experimental waveform colours.
+analyzeSongsOnView,Analyse unscanned files as they are browsed.
+keepBPMonAnalyzerUpdate,Keep detected BPM and grids after analyser updates.
+peakAudioCpu,Undocumented measured peak audio CPU load.
+peakAudioCpuStems,Undocumented measured peak stems CPU load.
+experimentalFasterStartup,Use the experimental faster start-up.

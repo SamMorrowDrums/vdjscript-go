@@ -284,6 +284,15 @@ never include option values, which can be account tokens. While
 VirtualDJ is running, use `SetSetting` instead: VirtualDJ rewrites the
 file when it exits.
 
+A catalogue, generated from `settings/options.csv`, describes every name.
+`Lookup` and `Options` give each option's `Kind` (bool, int, float, choice,
+path, secret and so on), its exact choice strings, its unit and whether it is
+`Live`, meaning it changes playback or mixing during a set. Each choice
+option has a typed value set, such as
+`settings.StemsRealtimeSeparationOnDemand`. `settings.Choice`
+validates a value before you write it. `File.Entries` lists what a file
+contains.
+
 ## Licence
 
 [MIT](LICENSE). VirtualDJ and its plugin are separate products and are not

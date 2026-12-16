@@ -10,7 +10,16 @@
 // modified marker) is rewritten, so unknown options, comments and layout
 // survive. Values can include account tokens; this package never puts
 // option values in error messages.
+//
+// The catalogue describes every known Name: Lookup and Options report its
+// Kind, the exact strings VirtualDJ writes for a choice (with a typed
+// constant per value, such as StemsRealtimeSeparationOnDemand), a unit, and
+// whether it is Live, i.e. changes playback or mixing during a set. Choice
+// validates a value before it is written. The catalogue is generated from
+// options.csv and summaries.csv.
 package settings
+
+//go:generate go run ./internal/gen
 
 import (
 	"bytes"
@@ -28,8 +37,9 @@ import (
 // Name is an option's element name, such as KeyMatching ("keyMatching").
 type Name string
 
-// Option is one setting: an element directly inside a category.
-type Option struct {
+// Entry is one setting as stored in a file: an element directly inside a
+// category. See Option for what the catalogue knows about each name.
+type Entry struct {
 	Category string
 	Name     Name
 	Value    string
@@ -38,7 +48,7 @@ type Option struct {
 }
 
 type span struct {
-	opt                  Option
+	opt                  Entry
 	start, open, closeAt int // tag start, end of start tag, start of end tag
 	selfClosing          bool
 }
@@ -134,7 +144,7 @@ func (f *File) reindex() error {
 					return errors.New("settings: root element is not <settings>")
 				}
 			case 3:
-				s := span{opt: Option{Category: stack[1], Name: Name(t.Name.Local)}, start: off, open: int(dec.InputOffset())}
+				s := span{opt: Entry{Category: stack[1], Name: Name(t.Name.Local)}, start: off, open: int(dec.InputOffset())}
 				for _, a := range t.Attr {
 					if a.Name.Local == "modified" && a.Value == "yes" {
 						s.opt.Modified = true
@@ -177,9 +187,9 @@ func (f *File) reindex() error {
 	return nil
 }
 
-// Options lists every simple option in file order.
-func (f *File) Options() []Option {
-	out := make([]Option, len(f.options))
+// Entries lists every simple option in file order.
+func (f *File) Entries() []Entry {
+	out := make([]Entry, len(f.options))
 	for i, s := range f.options {
 		out[i] = s.opt
 	}
@@ -187,10 +197,10 @@ func (f *File) Options() []Option {
 }
 
 // Get returns an option.
-func (f *File) Get(name Name) (Option, bool) {
+func (f *File) Get(name Name) (Entry, bool) {
 	i, ok := f.index[name]
 	if !ok {
-		return Option{}, false
+		return Entry{}, false
 	}
 	return f.options[i].opt, true
 }
