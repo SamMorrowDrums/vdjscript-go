@@ -19,6 +19,7 @@ func (d Deck) action(script string, c *check) Action {
 	if !d.valid() {
 		return invalid("deck %d outside 1..99", int(d))
 	}
+	a := Action{script: d.prefix() + script}
 	if c != nil {
 		for i, r := range c.reads {
 			c.reads[i] = d.prefix() + r
@@ -26,8 +27,9 @@ func (d Deck) action(script string, c *check) Action {
 		for i, r := range c.before {
 			c.before[i] = d.prefix() + r
 		}
+		a.checks = []check{*c}
 	}
-	return Action{script: d.prefix() + script, check: c}
+	return a
 }
 
 // Play starts the deck. Verified by the play state.
@@ -344,4 +346,51 @@ func (d Deck) Load(path string) Action {
 			on, ok := boolean(got[0])
 			return ok && on && (got[1] == path || strings.HasSuffix(got[1], strings.TrimPrefix(path, "netsearch://")))
 		}})
+}
+
+// Unload empties the deck. UndoLoad brings the track back at the same beat.
+func (d Deck) Unload() Action {
+	return d.action("unload", &check{reads: []string{"loaded"}, ok: is(false), want: "empty deck"})
+}
+
+// UndoLoad reverts the deck's last load, unload, CloneFrom or move,
+// restoring the previous track and position. Not verified: the previous
+// track is not known in advance.
+func (d Deck) UndoLoad() Action { return d.action("undo_load", nil) }
+
+// CloneFrom loads src's track onto this deck at the same position, for
+// doubles and beat juggling. Verified by the file path.
+func (d Deck) CloneFrom(src Deck) Action {
+	if !src.valid() || src == d {
+		return invalid("clone deck %d from deck %d", int(d), int(src))
+	}
+	a := d.action("clone_from_deck "+strconv.Itoa(int(src)), nil)
+	if a.err == nil {
+		a.checks = []check{{reads: []string{d.prefix() + "get_filepath", src.prefix() + "get_filepath"},
+			want: fmt.Sprintf("deck %d's track", int(src)),
+			ok:   func(_, got []string) bool { return got[0] != "" && got[0] == got[1] }}}
+	}
+	return a
+}
+
+// SwapDecks exchanges two decks' tracks and positions. Repeating it swaps
+// them back. Verified by both decks' file paths.
+func SwapDecks(a, b Deck) Action {
+	if !a.valid() || !b.valid() || a == b {
+		return invalid("swap decks %d and %d", int(a), int(b))
+	}
+	pa, pb := a.prefix()+"get_filepath", b.prefix()+"get_filepath"
+	return Action{script: fmt.Sprintf("swap_decks %d %d", int(a), int(b)), checks: []check{{
+		before: []string{pa, pb}, reads: []string{pa, pb}, want: fmt.Sprintf("decks %d and %d swapped", int(a), int(b)),
+		ok: func(before, got []string) bool { return got[0] == before[1] && got[1] == before[0] },
+	}}}
+}
+
+// SetGainDB sets the trim in decibels: 0 is unity. Not verified: the
+// slider position for a given dB depends on the gain curve.
+func (d Deck) SetGainDB(db float64) Action {
+	if !finite(db) || db < -24 || db > 24 {
+		return invalid("gain %v dB outside ±24", db)
+	}
+	return d.action("set_gain "+strconv.FormatFloat(db, 'f', -1, 64), nil)
 }

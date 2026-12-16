@@ -17,7 +17,7 @@ func isControl(r rune) bool { return unicode.IsControl(r) }
 // Do or Apply, so actions compose without error plumbing.
 type Action struct {
 	script string
-	check  *check
+	checks []check
 	err    error
 }
 
@@ -27,6 +27,7 @@ type check struct {
 	ok      func(before, after []string) bool
 	want    string        // human description of the expected state
 	timeout time.Duration // overrides the client's verify timeout
+	delay   time.Duration // the action is scheduled this far ahead
 }
 
 // Script returns the VDJScript text, or "" when the action is invalid.
@@ -41,7 +42,7 @@ func (a Action) Script() string {
 func (a Action) Err() error { return a.err }
 
 // Verified reports whether Apply can confirm this action by read-back.
-func (a Action) Verified() bool { return a.err == nil && a.check != nil }
+func (a Action) Verified() bool { return a.err == nil && len(a.checks) > 0 }
 
 // Script wraps trusted, hand-written VDJScript as an unverified Action.
 func Script(s string) Action {
@@ -108,19 +109,20 @@ func (c *NetworkControl) Apply(ctx context.Context, actions ...Action) error {
 		return err
 	}
 	type pending struct {
-		a         Action
+		script    string
+		c         *check
 		before    []string
 		readAt, n int
 	}
 	var ps []pending
 	var pre []string
 	for _, a := range actions {
-		if a.check == nil {
-			continue
+		for _, ch := range a.checks {
+			ch := ch
+			p := pending{script: a.script, c: &ch, readAt: len(pre), n: len(ch.before)}
+			pre = append(pre, ch.before...)
+			ps = append(ps, p)
 		}
-		p := pending{a: a, readAt: len(pre), n: len(a.check.before)}
-		pre = append(pre, a.check.before...)
-		ps = append(ps, p)
 	}
 	var preVals []string
 	if len(pre) > 0 {
@@ -141,7 +143,7 @@ func (c *NetworkControl) Apply(ctx context.Context, actions ...Action) error {
 	for {
 		var reads []string
 		for _, p := range ps {
-			reads = append(reads, p.a.check.reads...)
+			reads = append(reads, p.c.reads...)
 		}
 		vals, err := c.QueryMany(ctx, reads...)
 		if err != nil {
@@ -151,17 +153,17 @@ func (c *NetworkControl) Apply(ctx context.Context, actions ...Action) error {
 		var remaining []pending
 		at := 0
 		for _, p := range ps {
-			got := vals[at : at+len(p.a.check.reads)]
-			at += len(p.a.check.reads)
-			if p.a.check.ok(p.before, got) {
+			got := vals[at : at+len(p.c.reads)]
+			at += len(p.c.reads)
+			if time.Since(start) >= p.c.delay && p.c.ok(p.before, got) {
 				continue
 			}
 			timeout := c.verifyTimeout
-			if p.a.check.timeout > timeout {
-				timeout = p.a.check.timeout
+			if p.c.timeout > timeout {
+				timeout = p.c.timeout
 			}
-			if time.Since(start) >= timeout && failed == nil {
-				failed = &VerifyError{Script: p.a.script, Want: p.a.check.want, Got: got}
+			if time.Since(start) >= p.c.delay+timeout && failed == nil {
+				failed = &VerifyError{Script: p.script, Want: p.c.want, Got: got}
 			}
 			remaining = append(remaining, p)
 		}

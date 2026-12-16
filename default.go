@@ -11,10 +11,18 @@ var defaultVerbs string
 //go:embed sections.csv
 var defaultSections string
 
+//go:embed impacts.csv
+var defaultImpacts string
+
 var loadDefault = sync.OnceValues(func() (*Catalogue, error) {
-	return ParseCatalogue(defaultVerbs, defaultSections)
+	c, err := ParseCatalogue(defaultVerbs, defaultSections)
+	if err != nil {
+		return nil, err
+	}
+	return c, c.SetImpacts(defaultImpacts)
 })
 
-// Default returns the bundled reference names, aliases, and sections.
-// It contains no installation-specific evidence or settings.
+// Default returns the bundled catalogue: every documented verb with its
+// aliases, section, Impact and live-probe Status. Recorded readings that
+// could identify an installation are redacted.
 func Default() (*Catalogue, error) { return loadDefault() }

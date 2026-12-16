@@ -7,14 +7,85 @@ import (
 	"unicode"
 )
 
+// Status is what live probing over Network Control found for a verb.
+type Status string
+
+const (
+	// Verified means at least one form was run live and did what it should;
+	// Evidence names the forms (other forms of the same verb may fail).
+	Verified Status = "verified"
+	// Fails means every probed form failed or had no effect.
+	Fails Status = "fails"
+	// NotProbed means the verb has not been run live. Global, browser,
+	// recording and broadcast verbs are mostly in this group.
+	NotProbed Status = "not probed"
+)
+
+// Impact says what a verb can change, so programs can decide what is safe
+// to run: for example, never send AudienceImpact verbs from a test.
+type Impact string
+
+const (
+	ReadImpact      Impact = "read"      // queries state only
+	ScriptImpact    Impact = "script"    // script logic, variables and timing
+	DeckImpact      Impact = "deck"      // one deck; heard only if that deck is audible
+	AudienceImpact  Impact = "audience"  // master output, crossfader, sampler, automix
+	MonitorImpact   Impact = "monitor"   // headphones, booth and prelisten
+	LibraryImpact   Impact = "library"   // persists to tracks, playlists or the database (cues, saved loops, BPM)
+	SettingsImpact  Impact = "settings"  // application configuration
+	InterfaceImpact Impact = "interface" // browser, skin, windows and views
+	HardwareImpact  Impact = "hardware"  // controllers and timecode; no effect without a device
+	SystemImpact    Impact = "system"    // microphones, recording, broadcast, audio devices, the app itself
+)
+
 // Verb is a documented command, not a grant to run it. Evidence describes
 // specific observed forms and is not an approval for live use.
 type Verb struct {
 	Name        string   `json:"name"`
 	Aliases     []string `json:"aliases,omitempty"`
 	Section     string   `json:"section"`
-	Description string   `json:"description"`
+	Description string   `json:"description,omitempty"`
+	Impact      Impact   `json:"impact,omitempty"`
+	Status      Status   `json:"status"`
 	Evidence    string   `json:"evidence"`
+}
+
+func statusOf(evidence string) Status {
+	e := strings.ToLower(evidence)
+	switch {
+	case strings.HasPrefix(e, "not probed"):
+		return NotProbed
+	case strings.Contains(e, "live ok") || strings.HasPrefix(e, "verified") || strings.HasPrefix(e, "returns true"):
+		return Verified
+	case strings.Contains(e, "live fail"):
+		return Fails
+	}
+	return NotProbed
+}
+
+// SetImpacts assigns an Impact to verbs from a "verb,impact" CSV.
+func (c *Catalogue) SetImpacts(impactCSV string) error {
+	rows, err := inventoryRows(impactCSV, "verb,impact")
+	if err != nil {
+		return fmt.Errorf("vdjscript: impacts: %w", err)
+	}
+	for _, r := range rows {
+		i, ok := c.byName[r[0]]
+		if !ok {
+			return fmt.Errorf("vdjscript: impact for unknown verb %q", r[0])
+		}
+		c.verbs[i].Impact = Impact(r[1])
+	}
+	return nil
+}
+
+// Coverage counts verbs by Status.
+func (c *Catalogue) Coverage() map[Status]int {
+	out := map[Status]int{}
+	for _, v := range c.verbs {
+		out[v.Status]++
+	}
+	return out
 }
 
 type Catalogue struct {
@@ -138,7 +209,7 @@ func ParseCatalogue(verbCSV, sectionCSV string) (*Catalogue, error) {
 			}
 			c.byName[key] = len(c.verbs)
 		}
-		c.verbs = append(c.verbs, Verb{name, aliasList, section, row[2], row[1]})
+		c.verbs = append(c.verbs, Verb{Name: name, Aliases: aliasList, Section: section, Description: row[2], Status: statusOf(row[1]), Evidence: row[1]})
 	}
 	if next != len(boundaries) {
 		return nil, fmt.Errorf("vdjscript: missing or out-of-order section boundary %q", boundaries[next][1])

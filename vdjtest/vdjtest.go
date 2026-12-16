@@ -16,6 +16,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 )
 
 // Server is a fake Network Control endpoint. Use URL and Token with
@@ -28,6 +29,8 @@ type Server struct {
 	vals     map[string]string // "deck N expr" or global "expr" -> value
 	executed []string
 	queries  int
+	repeats  map[string]*time.Ticker
+	undo     map[string][2]string // deck prefix -> path, beat before the last load change
 }
 
 const unsupported = "error:-2147467259"
@@ -35,7 +38,7 @@ const unsupported = "error:-2147467259"
 // NewServer starts a fake with four empty, paused decks at neutral mixer
 // settings. Close it when done.
 func NewServer() *Server {
-	s := &Server{Token: "vdjtest", vals: map[string]string{"crossfader": "0.5", "master_volume": "1", "get_vu_meter": "0"}}
+	s := &Server{Token: "vdjtest", undo: map[string][2]string{}, vals: map[string]string{"crossfader": "0.5", "master_volume": "1", "get_vu_meter": "0"}}
 	for d := 1; d <= 4; d++ {
 		p := fmt.Sprintf("deck %d ", d)
 		for k, v := range map[string]string{
@@ -111,11 +114,9 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprint(w, s.query(script))
 	case "/execute":
 		s.executed = append(s.executed, script)
-		for _, a := range strings.Split(script, " & ") {
-			if !s.exec(strings.TrimSpace(a)) {
-				fmt.Fprint(w, unsupported)
-				return
-			}
+		if !s.chain(strings.Split(script, " & ")) {
+			fmt.Fprint(w, unsupported)
+			return
 		}
 		fmt.Fprint(w, "true")
 	default:
@@ -155,7 +156,104 @@ func (s *Server) query(q string) string {
 	if v, ok := s.vals[q]; ok {
 		return v
 	}
+	if strings.HasPrefix(q, "get_var ") {
+		return "0"
+	}
 	return unsupported
+}
+
+// chain runs actions in order. wait and repeat schedule the rest of the
+// chain on the server's clock, as VirtualDJ does. Called with s.mu held.
+func (s *Server) chain(parts []string) bool {
+	for i, a := range parts {
+		a = strings.TrimSpace(a)
+		prefix, rest := "", a
+		if r, ok := strings.CutPrefix(a, "deck "); ok {
+			if n, tail, ok := strings.Cut(r, " "); ok {
+				prefix, rest = "deck "+n+" ", tail
+			}
+		}
+		verb, arg, _ := strings.Cut(rest, " ")
+		later := parts[i+1:]
+		run := func() {
+			s.mu.Lock()
+			defer s.mu.Unlock()
+			s.chain(later)
+		}
+		switch verb {
+		case "wait":
+			d, ok := s.duration(prefix, arg)
+			if !ok {
+				return false
+			}
+			time.AfterFunc(d, run)
+			return true
+		case "repeat_start", "repeat_start_instant":
+			f := strings.Fields(arg)
+			if len(f) < 2 {
+				return false
+			}
+			d, ok := s.duration(prefix, f[1])
+			n := 0
+			if len(f) > 2 {
+				n, _ = strconv.Atoi(f[2])
+			}
+			if !ok {
+				return false
+			}
+			if s.repeats == nil {
+				s.repeats = map[string]*time.Ticker{}
+			}
+			if t := s.repeats[f[0]]; t != nil {
+				t.Stop()
+			}
+			done := 0
+			if verb == "repeat_start_instant" {
+				if !s.chain(later) {
+					return false
+				}
+				done = 1
+			}
+			t := time.NewTicker(d)
+			s.repeats[f[0]] = t
+			go func() {
+				for range t.C {
+					if n > 0 && done >= n {
+						t.Stop()
+						return
+					}
+					done++
+					run()
+				}
+			}()
+			return true
+		case "repeat_stop":
+			if t := s.repeats[arg]; t != nil {
+				t.Stop()
+			}
+			continue
+		}
+		if !s.exec(a) {
+			return false
+		}
+	}
+	return true
+}
+
+func (s *Server) duration(prefix, arg string) (time.Duration, bool) {
+	if m, ok := strings.CutSuffix(arg, "ms"); ok {
+		f, err := strconv.ParseFloat(m, 64)
+		return time.Duration(f * float64(time.Millisecond)), err == nil && f > 0
+	}
+	if b, ok := strings.CutSuffix(arg, "bt"); ok {
+		f, err := strconv.ParseFloat(b, 64)
+		bpm := s.num(prefix + "get_bpm")
+		if bpm <= 0 {
+			bpm = 120
+		}
+		return time.Duration(f * 60 / bpm * float64(time.Second)), err == nil && f > 0
+	}
+	return 0, false
 }
 
 func pct(a string) (string, bool) {
@@ -236,7 +334,25 @@ func (s *Server) exec(a string) bool {
 			s.vals[p+verb] = v
 		}
 		return ok
+	case "set", "set_var":
+		name, val, ok := strings.Cut(arg, " ")
+		f, err := strconv.ParseFloat(val, 64)
+		if !ok || err != nil {
+			return false
+		}
+		key := "get_var " + name
+		if strings.HasPrefix(val, "+") || strings.HasPrefix(val, "-") {
+			f += s.num(key)
+		}
+		s.vals[key] = fmtf(f)
 	case "goto":
+		if m, ok := strings.CutSuffix(arg, "ms"); ok {
+			if _, err := strconv.ParseFloat(m, 64); err != nil {
+				return false
+			}
+			s.vals[p+"get_time 'elapsed' 1000"] = m
+			return true
+		}
 		f, err := strconv.ParseFloat(arg, 64)
 		if err != nil {
 			return false
@@ -319,6 +435,36 @@ func (s *Server) exec(a string) bool {
 	case "load":
 		path := strings.Trim(arg, `"`)
 		s.vals[p+"loaded"], s.vals[p+"get_filepath"] = "yes", path
+	case "unload":
+		s.undo[p] = [2]string{s.vals[p+"get_filepath"], s.vals[p+"get_beatpos"]}
+		s.vals[p+"loaded"], s.vals[p+"get_filepath"] = "no", ""
+	case "undo_load":
+		u, ok := s.undo[p]
+		if !ok {
+			return false
+		}
+		s.vals[p+"loaded"], s.vals[p+"get_filepath"], s.vals[p+"get_beatpos"] = "yes", u[0], u[1]
+	case "clone_from_deck":
+		src := "deck " + arg + " "
+		s.undo[p] = [2]string{s.vals[p+"get_filepath"], s.vals[p+"get_beatpos"]}
+		for _, k := range []string{"loaded", "get_filepath", "get_beatpos"} {
+			s.vals[p+k] = s.vals[src+k]
+		}
+	case "swap_decks":
+		f := strings.Fields(arg)
+		if len(f) != 2 {
+			return false
+		}
+		a, b := "deck "+f[0]+" ", "deck "+f[1]+" "
+		for _, k := range []string{"loaded", "get_filepath", "get_beatpos", "get_title", "get_artist"} {
+			s.vals[a+k], s.vals[b+k] = s.vals[b+k], s.vals[a+k]
+		}
+	case "set_gain":
+		db, err := strconv.ParseFloat(arg, 64)
+		if err != nil {
+			return false
+		}
+		s.vals[p+"gain"] = fmtf(0.5 + db/48)
 	case "nudge", "scratch", "backspin", "slicer":
 	default:
 		return false

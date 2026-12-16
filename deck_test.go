@@ -36,6 +36,8 @@ func TestApplyVerifiesEveryVerifiedAction(t *testing.T) {
 		d.SetHotCue(5, 61234*time.Millisecond), d.NameHotCue(5, "Drop"), d.JumpToHotCue(5), d.DeleteHotCue(5),
 		d.SelectEffect(1, vdjscript.Echo), d.SetEffect(1, true), d.SetEffectSlider(1, 1, 0.8), d.EffectsOff(),
 		vdjscript.SetCrossfader(0.2), vdjscript.SetMasterVolume(0.9),
+		vdjscript.Deck(4).Load("/music/b.mp3"), d.CloneFrom(4), vdjscript.SwapDecks(3, 1), vdjscript.SwapDecks(3, 1),
+		d.Unload(), d.GotoTime(30 * time.Second), vdjscript.SetVar("$x", 2),
 	}
 	_, c := fake(t)
 	for _, a := range cases {

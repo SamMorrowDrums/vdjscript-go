@@ -64,6 +64,28 @@ Round trips include the action and its batched read-back, about 2 requests.
 | `MakeMaster`, `SetCrossfader`, `SetMasterVolume` | Global: they would disturb the set playing on other decks | Verified at runtime by `Apply` read-back. The read forms (`masterdeck`, `crossfader`, `master_volume`) are confirmed live by `State` and `Mixer` |
 | `Nudge`, `Scratch`, `Backspin` | No read-back: the move is smaller than playhead jitter, or it is sound rather than state | Forms verified live in earlier probing; `Do` only |
 
+## Full verb sweep
+
+With nothing playing, every documented verb that was not yet covered (490
+of them) was queried for its read-back, and 175 stateful ones were toggled
+or moved, then restored and read back. The deck-structure and scheduling
+forms behind the typed API were also checked live:
+
+| Form | Result |
+|---|---|
+| `unload`, `undo_load` | `undo_load` restores track and beat exactly |
+| `swap_decks 3 4` | swaps tracks and positions; repeating it swaps back |
+| `deck 3 clone_from_deck 4` | same track and beat on deck 3; `undo_load` reverts |
+| `set_gain 3`, `set_gain 0` | absolute dB (+3.0, unity) |
+| `goto 29ms` | elapsed 29 ms |
+| `wait 250ms & …`, `wait 1000ms & …` | fired at 295 ms and 1041 ms (35 ms measurement overhead) |
+| `deck 3 wait 2bt & …` at 150 BPM, `deck 1 wait 2bt & …` at 86.8 BPM | 837 ms, 1418 ms (800, 1383 expected) |
+| `repeat_start_instant 'n' 100ms 3 & …` | runs at once, then twice more |
+| `set '$v' 3`, `set '$v' +2`, `get_var '$v'` | 3, then 5 |
+
+Microphone, recording, broadcast and audio-device verbs were only queried,
+never run. Per-verb results are in [VERBS.md](VERBS.md).
+
 Run it on your own installation:
 
 ```sh

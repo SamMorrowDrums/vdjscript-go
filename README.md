@@ -69,6 +69,28 @@ fmt.Println(state.Title, state.BPM, state.Beat, state.Stems[vdjscript.Vocal].Lev
   (`CodeUnsupported`, `CodeBadArgument`, `CodeBusy`, `CodeNoValue`), and
   `errors.Is(err, ErrScript)` matches any of them.
 
+## Scheduling inside VirtualDJ
+
+`wait` and `repeat_start` run on VirtualDJ's own clock, so a scheduled
+action lands with VirtualDJ's timing, not HTTP latency. Send the action
+ahead of time and let VirtualDJ fire it:
+
+```go
+// Drop deck 2 in exactly 4 of its beats from now, and cut deck 1's bass
+// 300ms later, in one request.
+c.Do(ctx,
+	vdjscript.Deck(2).AfterBeats(4, vdjscript.Deck(2).Play()),
+	vdjscript.After(300*time.Millisecond, vdjscript.Deck(1).SetStem(vdjscript.Bass, 0)),
+)
+```
+
+Measured on VirtualDJ 2026, `After(250ms)` fired within the ~35 ms
+resolution of the measurement. Beat waits follow the named deck's tempo:
+2 beats at 150 BPM took 837 ms against 800 ms expected. `Apply` verifies
+`After` actions once their delay has passed. `Repeat`/`StopRepeat` run
+actions on an interval, and `SetVar`/`Var` share script variables with
+skins, pads and mappings.
+
 ## Latency
 
 VirtualDJ processes one Network Control request at a time. On loopback, a
@@ -101,6 +123,8 @@ control against VirtualDJ 2026.
 | Stems | `SetStem`, `MuteStem`, `ResetStems` |
 | Tempo and key | `SetTempo`, `SetKey`, `SetKeyLock`, `MakeMaster` |
 | Loops | `SetLoop`, `HalveLoop`, `DoubleLoop`, `ExitLoop`, `Reloop` |
+| Deck structure | `Unload`, `UndoLoad`, `CloneFrom`, `SwapDecks`, `SetGainDB`*, `GotoTime` |
+| Scheduling | `After`, `Deck.AfterBeats`*, `Repeat`*, `StopRepeat`*, `SetVar`, `Var` |
 | Hot cues | `SetHotCue`, `NameHotCue`, `DeleteHotCue`, `JumpToHotCue`; read with `HotCue`, `HotCues` |
 | Effects | `SelectEffect`, `SetEffect`, `SetEffectSlider`, `EffectsOff`; read with `EffectLayout` |
 | Reads | `State`, `Mixer`, `QueryMany`, `Query` |
@@ -109,7 +133,12 @@ control against VirtualDJ 2026.
 \* Not verifiable by read-back: the move is smaller than read-back jitter,
 or it is sound rather than state.
 
-Anything else in VDJScript is available. `Script(...)` wraps hand-written
+Anything else in VDJScript is available. [VERBS.md](VERBS.md) lists every
+documented verb with its `Impact` (read, script, deck, audience, monitor,
+library, settings, interface, hardware or system), the typed API that
+covers it, and what live probing found. `Verb.Impact` and `Verb.Status`
+carry the same data in code, so a program can refuse, for example, any
+`AudienceImpact` or `LibraryImpact` verb in a test run. `Script(...)` wraps hand-written
 script as an `Action`, and the bundled `Catalogue` (from `Default()`) lists
 all 925 documented verbs and their aliases by section. Its `Command` and
 `DeckCommand` build scripts from the catalogue. Catalogue inclusion does

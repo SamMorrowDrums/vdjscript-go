@@ -16,3 +16,5 @@
 // requests. The vdjtest package provides an in-memory stand-in for tests,
 // and cmd/vdjvalidate checks every control against a live installation.
 package vdjscript
+
+//go:generate go run ./internal/gendocs
