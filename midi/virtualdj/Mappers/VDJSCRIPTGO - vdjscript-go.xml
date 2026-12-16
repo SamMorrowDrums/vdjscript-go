@@ -1,0 +1,446 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mapper device="VDJSCRIPTGO" version="800">
+  <map value="D1_VOLUME" action="deck 1 volume" />
+  <map value="D1_GAIN" action="deck 1 gain" />
+  <map value="D1_FILTER" action="deck 1 filter" />
+  <map value="D1_EQ_LOW" action="deck 1 eq_low" />
+  <map value="D1_EQ_MID" action="deck 1 eq_mid" />
+  <map value="D1_EQ_HIGH" action="deck 1 eq_high" />
+  <map value="D1_TEMPO" action="deck 1 pitch_slider" />
+  <map value="D1_STEM_VOCAL" action="deck 1 stem &#39;Vocal&#39;" />
+  <map value="D1_STEM_INSTRU" action="deck 1 stem &#39;Instru&#39;" />
+  <map value="D1_STEM_BASS" action="deck 1 stem &#39;Bass&#39;" />
+  <map value="D1_STEM_KICK" action="deck 1 stem &#39;Kick&#39;" />
+  <map value="D1_STEM_HIHAT" action="deck 1 stem &#39;HiHat&#39;" />
+  <map value="D1_FX1_SLIDER1" action="deck 1 effect_slider 1 1" />
+  <map value="D1_FX1_SLIDER2" action="deck 1 effect_slider 1 2" />
+  <map value="D1_FX2_SLIDER1" action="deck 1 effect_slider 2 1" />
+  <map value="D1_FX2_SLIDER2" action="deck 1 effect_slider 2 2" />
+  <map value="D1_FX3_SLIDER1" action="deck 1 effect_slider 3 1" />
+  <map value="D1_FX3_SLIDER2" action="deck 1 effect_slider 3 2" />
+  <map value="D1_JOG" action="deck 1 touchwheel" />
+  <map value="D1_TOUCH_ON" action="deck 1 touchwheel_touch on" />
+  <map value="D1_TOUCH_OFF" action="deck 1 touchwheel_touch off" />
+  <map value="D1_PLAY" action="deck 1 play" />
+  <map value="D1_PAUSE" action="deck 1 pause" />
+  <map value="D1_LOOP_EXIT" action="deck 1 loop_exit" />
+  <map value="D1_LOOP_DOUBLE" action="deck 1 loop_double" />
+  <map value="D1_LOOP_HALF" action="deck 1 loop_half" />
+  <map value="D1_LOOP_0_25" action="deck 1 loop 0.25" />
+  <map value="D1_LOOP_0_5" action="deck 1 loop 0.5" />
+  <map value="D1_LOOP_1" action="deck 1 loop 1" />
+  <map value="D1_LOOP_2" action="deck 1 loop 2" />
+  <map value="D1_LOOP_4" action="deck 1 loop 4" />
+  <map value="D1_LOOP_8" action="deck 1 loop 8" />
+  <map value="D1_LOOP_16" action="deck 1 loop 16" />
+  <map value="D1_LOOP_32" action="deck 1 loop 32" />
+  <map value="D1_JUMP_FWD_1" action="deck 1 beatjump +1" />
+  <map value="D1_JUMP_BACK_1" action="deck 1 beatjump -1" />
+  <map value="D1_JUMP_FWD_2" action="deck 1 beatjump +2" />
+  <map value="D1_JUMP_BACK_2" action="deck 1 beatjump -2" />
+  <map value="D1_JUMP_FWD_4" action="deck 1 beatjump +4" />
+  <map value="D1_JUMP_BACK_4" action="deck 1 beatjump -4" />
+  <map value="D1_JUMP_FWD_8" action="deck 1 beatjump +8" />
+  <map value="D1_JUMP_BACK_8" action="deck 1 beatjump -8" />
+  <map value="D1_JUMP_FWD_16" action="deck 1 beatjump +16" />
+  <map value="D1_JUMP_BACK_16" action="deck 1 beatjump -16" />
+  <map value="D1_JUMP_FWD_32" action="deck 1 beatjump +32" />
+  <map value="D1_JUMP_BACK_32" action="deck 1 beatjump -32" />
+  <map value="D1_LOOP_MOVE_FWD_1" action="deck 1 loop_move 1" />
+  <map value="D1_LOOP_MOVE_BACK_1" action="deck 1 loop_move -1" />
+  <map value="D1_LOOP_MOVE_FWD_4" action="deck 1 loop_move 4" />
+  <map value="D1_LOOP_MOVE_BACK_4" action="deck 1 loop_move -4" />
+  <map value="D1_NUDGE_FWD_5MS" action="deck 1 nudge +5ms" />
+  <map value="D1_NUDGE_BACK_5MS" action="deck 1 nudge -5ms" />
+  <map value="D1_NUDGE_FWD_10MS" action="deck 1 nudge +10ms" />
+  <map value="D1_NUDGE_BACK_10MS" action="deck 1 nudge -10ms" />
+  <map value="D1_NUDGE_FWD_20MS" action="deck 1 nudge +20ms" />
+  <map value="D1_NUDGE_BACK_20MS" action="deck 1 nudge -20ms" />
+  <map value="D1_NUDGE_FWD_50MS" action="deck 1 nudge +50ms" />
+  <map value="D1_NUDGE_BACK_50MS" action="deck 1 nudge -50ms" />
+  <map value="D1_BACKSPIN_1" action="deck 1 backspin 1bt" />
+  <map value="D1_BACKSPIN_2" action="deck 1 backspin 2bt" />
+  <map value="D1_BACKSPIN_4" action="deck 1 backspin 4bt" />
+  <map value="D1_GOTO_CUE_1" action="deck 1 goto_cue 1" />
+  <map value="D1_GOTO_CUE_2" action="deck 1 goto_cue 2" />
+  <map value="D1_GOTO_CUE_3" action="deck 1 goto_cue 3" />
+  <map value="D1_GOTO_CUE_4" action="deck 1 goto_cue 4" />
+  <map value="D1_GOTO_CUE_5" action="deck 1 goto_cue 5" />
+  <map value="D1_GOTO_CUE_6" action="deck 1 goto_cue 6" />
+  <map value="D1_GOTO_CUE_7" action="deck 1 goto_cue 7" />
+  <map value="D1_GOTO_CUE_8" action="deck 1 goto_cue 8" />
+  <map value="D1_FX1_ON" action="deck 1 effect_active 1 on" />
+  <map value="D1_FX1_OFF" action="deck 1 effect_active 1 off" />
+  <map value="D1_FX2_ON" action="deck 1 effect_active 2 on" />
+  <map value="D1_FX2_OFF" action="deck 1 effect_active 2 off" />
+  <map value="D1_FX3_ON" action="deck 1 effect_active 3 on" />
+  <map value="D1_FX3_OFF" action="deck 1 effect_active 3 off" />
+  <map value="D1_ECHO_ON" action="deck 1 effect_active &#39;Echo&#39; on" />
+  <map value="D1_ECHO_OFF" action="deck 1 effect_active &#39;Echo&#39; off" />
+  <map value="D1_MUTE_VOCAL_ON" action="deck 1 mute_stem &#39;Vocal&#39; on" />
+  <map value="D1_MUTE_VOCAL_OFF" action="deck 1 mute_stem &#39;Vocal&#39; off" />
+  <map value="D1_MUTE_INSTRU_ON" action="deck 1 mute_stem &#39;Instru&#39; on" />
+  <map value="D1_MUTE_INSTRU_OFF" action="deck 1 mute_stem &#39;Instru&#39; off" />
+  <map value="D1_MUTE_BASS_ON" action="deck 1 mute_stem &#39;Bass&#39; on" />
+  <map value="D1_MUTE_BASS_OFF" action="deck 1 mute_stem &#39;Bass&#39; off" />
+  <map value="D1_MUTE_KICK_ON" action="deck 1 mute_stem &#39;Kick&#39; on" />
+  <map value="D1_MUTE_KICK_OFF" action="deck 1 mute_stem &#39;Kick&#39; off" />
+  <map value="D1_MUTE_HIHAT_ON" action="deck 1 mute_stem &#39;HiHat&#39; on" />
+  <map value="D1_MUTE_HIHAT_OFF" action="deck 1 mute_stem &#39;HiHat&#39; off" />
+  <map value="D1_LED_PLAY" action="deck 1 play" />
+  <map value="D1_LED_LOADED" action="deck 1 loaded" />
+  <map value="D1_LED_STEMS_READY" action="deck 1 has_stems &#39;ready&#39;" />
+  <map value="D1_LED_AUDIBLE" action="deck 1 is_audible" />
+  <map value="D1_LED_LOOP" action="deck 1 loop" />
+  <map value="D1_LED_MUTE_VOCAL" action="deck 1 mute_stem &#39;Vocal&#39;" />
+  <map value="D1_LED_MUTE_INSTRU" action="deck 1 mute_stem &#39;Instru&#39;" />
+  <map value="D1_LED_MUTE_BASS" action="deck 1 mute_stem &#39;Bass&#39;" />
+  <map value="D1_LED_MUTE_KICK" action="deck 1 mute_stem &#39;Kick&#39;" />
+  <map value="D1_LED_MUTE_HIHAT" action="deck 1 mute_stem &#39;HiHat&#39;" />
+  <map value="D1_LED_FX1" action="deck 1 effect_active 1" />
+  <map value="D1_LED_FX2" action="deck 1 effect_active 2" />
+  <map value="D1_LED_FX3" action="deck 1 effect_active 3" />
+  <map value="D1_BAR_BEAT" action="deck 1 get_beat" />
+  <map value="D1_BAR_BEAT_BAR" action="deck 1 get_beat_bar" />
+  <map value="D1_BAR_VU" action="deck 1 get_vu_meter" />
+  <map value="D1_BAR_POSITION" action="deck 1 get_position" />
+  <map value="D1_BAR_TEMPO" action="deck 1 pitch_slider" />
+  <map value="D1_BAR_LEVEL_VOCAL" action="deck 1 get_level &#39;Vocal&#39;" />
+  <map value="D1_BAR_LEVEL_INSTRU" action="deck 1 get_level &#39;Instru&#39;" />
+  <map value="D1_BAR_LEVEL_BASS" action="deck 1 get_level &#39;Bass&#39;" />
+  <map value="D1_BAR_LEVEL_KICK" action="deck 1 get_level &#39;Kick&#39;" />
+  <map value="D1_BAR_LEVEL_HIHAT" action="deck 1 get_level &#39;HiHat&#39;" />
+  <map value="D2_VOLUME" action="deck 2 volume" />
+  <map value="D2_GAIN" action="deck 2 gain" />
+  <map value="D2_FILTER" action="deck 2 filter" />
+  <map value="D2_EQ_LOW" action="deck 2 eq_low" />
+  <map value="D2_EQ_MID" action="deck 2 eq_mid" />
+  <map value="D2_EQ_HIGH" action="deck 2 eq_high" />
+  <map value="D2_TEMPO" action="deck 2 pitch_slider" />
+  <map value="D2_STEM_VOCAL" action="deck 2 stem &#39;Vocal&#39;" />
+  <map value="D2_STEM_INSTRU" action="deck 2 stem &#39;Instru&#39;" />
+  <map value="D2_STEM_BASS" action="deck 2 stem &#39;Bass&#39;" />
+  <map value="D2_STEM_KICK" action="deck 2 stem &#39;Kick&#39;" />
+  <map value="D2_STEM_HIHAT" action="deck 2 stem &#39;HiHat&#39;" />
+  <map value="D2_FX1_SLIDER1" action="deck 2 effect_slider 1 1" />
+  <map value="D2_FX1_SLIDER2" action="deck 2 effect_slider 1 2" />
+  <map value="D2_FX2_SLIDER1" action="deck 2 effect_slider 2 1" />
+  <map value="D2_FX2_SLIDER2" action="deck 2 effect_slider 2 2" />
+  <map value="D2_FX3_SLIDER1" action="deck 2 effect_slider 3 1" />
+  <map value="D2_FX3_SLIDER2" action="deck 2 effect_slider 3 2" />
+  <map value="D2_JOG" action="deck 2 touchwheel" />
+  <map value="D2_TOUCH_ON" action="deck 2 touchwheel_touch on" />
+  <map value="D2_TOUCH_OFF" action="deck 2 touchwheel_touch off" />
+  <map value="D2_PLAY" action="deck 2 play" />
+  <map value="D2_PAUSE" action="deck 2 pause" />
+  <map value="D2_LOOP_EXIT" action="deck 2 loop_exit" />
+  <map value="D2_LOOP_DOUBLE" action="deck 2 loop_double" />
+  <map value="D2_LOOP_HALF" action="deck 2 loop_half" />
+  <map value="D2_LOOP_0_25" action="deck 2 loop 0.25" />
+  <map value="D2_LOOP_0_5" action="deck 2 loop 0.5" />
+  <map value="D2_LOOP_1" action="deck 2 loop 1" />
+  <map value="D2_LOOP_2" action="deck 2 loop 2" />
+  <map value="D2_LOOP_4" action="deck 2 loop 4" />
+  <map value="D2_LOOP_8" action="deck 2 loop 8" />
+  <map value="D2_LOOP_16" action="deck 2 loop 16" />
+  <map value="D2_LOOP_32" action="deck 2 loop 32" />
+  <map value="D2_JUMP_FWD_1" action="deck 2 beatjump +1" />
+  <map value="D2_JUMP_BACK_1" action="deck 2 beatjump -1" />
+  <map value="D2_JUMP_FWD_2" action="deck 2 beatjump +2" />
+  <map value="D2_JUMP_BACK_2" action="deck 2 beatjump -2" />
+  <map value="D2_JUMP_FWD_4" action="deck 2 beatjump +4" />
+  <map value="D2_JUMP_BACK_4" action="deck 2 beatjump -4" />
+  <map value="D2_JUMP_FWD_8" action="deck 2 beatjump +8" />
+  <map value="D2_JUMP_BACK_8" action="deck 2 beatjump -8" />
+  <map value="D2_JUMP_FWD_16" action="deck 2 beatjump +16" />
+  <map value="D2_JUMP_BACK_16" action="deck 2 beatjump -16" />
+  <map value="D2_JUMP_FWD_32" action="deck 2 beatjump +32" />
+  <map value="D2_JUMP_BACK_32" action="deck 2 beatjump -32" />
+  <map value="D2_LOOP_MOVE_FWD_1" action="deck 2 loop_move 1" />
+  <map value="D2_LOOP_MOVE_BACK_1" action="deck 2 loop_move -1" />
+  <map value="D2_LOOP_MOVE_FWD_4" action="deck 2 loop_move 4" />
+  <map value="D2_LOOP_MOVE_BACK_4" action="deck 2 loop_move -4" />
+  <map value="D2_NUDGE_FWD_5MS" action="deck 2 nudge +5ms" />
+  <map value="D2_NUDGE_BACK_5MS" action="deck 2 nudge -5ms" />
+  <map value="D2_NUDGE_FWD_10MS" action="deck 2 nudge +10ms" />
+  <map value="D2_NUDGE_BACK_10MS" action="deck 2 nudge -10ms" />
+  <map value="D2_NUDGE_FWD_20MS" action="deck 2 nudge +20ms" />
+  <map value="D2_NUDGE_BACK_20MS" action="deck 2 nudge -20ms" />
+  <map value="D2_NUDGE_FWD_50MS" action="deck 2 nudge +50ms" />
+  <map value="D2_NUDGE_BACK_50MS" action="deck 2 nudge -50ms" />
+  <map value="D2_BACKSPIN_1" action="deck 2 backspin 1bt" />
+  <map value="D2_BACKSPIN_2" action="deck 2 backspin 2bt" />
+  <map value="D2_BACKSPIN_4" action="deck 2 backspin 4bt" />
+  <map value="D2_GOTO_CUE_1" action="deck 2 goto_cue 1" />
+  <map value="D2_GOTO_CUE_2" action="deck 2 goto_cue 2" />
+  <map value="D2_GOTO_CUE_3" action="deck 2 goto_cue 3" />
+  <map value="D2_GOTO_CUE_4" action="deck 2 goto_cue 4" />
+  <map value="D2_GOTO_CUE_5" action="deck 2 goto_cue 5" />
+  <map value="D2_GOTO_CUE_6" action="deck 2 goto_cue 6" />
+  <map value="D2_GOTO_CUE_7" action="deck 2 goto_cue 7" />
+  <map value="D2_GOTO_CUE_8" action="deck 2 goto_cue 8" />
+  <map value="D2_FX1_ON" action="deck 2 effect_active 1 on" />
+  <map value="D2_FX1_OFF" action="deck 2 effect_active 1 off" />
+  <map value="D2_FX2_ON" action="deck 2 effect_active 2 on" />
+  <map value="D2_FX2_OFF" action="deck 2 effect_active 2 off" />
+  <map value="D2_FX3_ON" action="deck 2 effect_active 3 on" />
+  <map value="D2_FX3_OFF" action="deck 2 effect_active 3 off" />
+  <map value="D2_ECHO_ON" action="deck 2 effect_active &#39;Echo&#39; on" />
+  <map value="D2_ECHO_OFF" action="deck 2 effect_active &#39;Echo&#39; off" />
+  <map value="D2_MUTE_VOCAL_ON" action="deck 2 mute_stem &#39;Vocal&#39; on" />
+  <map value="D2_MUTE_VOCAL_OFF" action="deck 2 mute_stem &#39;Vocal&#39; off" />
+  <map value="D2_MUTE_INSTRU_ON" action="deck 2 mute_stem &#39;Instru&#39; on" />
+  <map value="D2_MUTE_INSTRU_OFF" action="deck 2 mute_stem &#39;Instru&#39; off" />
+  <map value="D2_MUTE_BASS_ON" action="deck 2 mute_stem &#39;Bass&#39; on" />
+  <map value="D2_MUTE_BASS_OFF" action="deck 2 mute_stem &#39;Bass&#39; off" />
+  <map value="D2_MUTE_KICK_ON" action="deck 2 mute_stem &#39;Kick&#39; on" />
+  <map value="D2_MUTE_KICK_OFF" action="deck 2 mute_stem &#39;Kick&#39; off" />
+  <map value="D2_MUTE_HIHAT_ON" action="deck 2 mute_stem &#39;HiHat&#39; on" />
+  <map value="D2_MUTE_HIHAT_OFF" action="deck 2 mute_stem &#39;HiHat&#39; off" />
+  <map value="D2_LED_PLAY" action="deck 2 play" />
+  <map value="D2_LED_LOADED" action="deck 2 loaded" />
+  <map value="D2_LED_STEMS_READY" action="deck 2 has_stems &#39;ready&#39;" />
+  <map value="D2_LED_AUDIBLE" action="deck 2 is_audible" />
+  <map value="D2_LED_LOOP" action="deck 2 loop" />
+  <map value="D2_LED_MUTE_VOCAL" action="deck 2 mute_stem &#39;Vocal&#39;" />
+  <map value="D2_LED_MUTE_INSTRU" action="deck 2 mute_stem &#39;Instru&#39;" />
+  <map value="D2_LED_MUTE_BASS" action="deck 2 mute_stem &#39;Bass&#39;" />
+  <map value="D2_LED_MUTE_KICK" action="deck 2 mute_stem &#39;Kick&#39;" />
+  <map value="D2_LED_MUTE_HIHAT" action="deck 2 mute_stem &#39;HiHat&#39;" />
+  <map value="D2_LED_FX1" action="deck 2 effect_active 1" />
+  <map value="D2_LED_FX2" action="deck 2 effect_active 2" />
+  <map value="D2_LED_FX3" action="deck 2 effect_active 3" />
+  <map value="D2_BAR_BEAT" action="deck 2 get_beat" />
+  <map value="D2_BAR_BEAT_BAR" action="deck 2 get_beat_bar" />
+  <map value="D2_BAR_VU" action="deck 2 get_vu_meter" />
+  <map value="D2_BAR_POSITION" action="deck 2 get_position" />
+  <map value="D2_BAR_TEMPO" action="deck 2 pitch_slider" />
+  <map value="D2_BAR_LEVEL_VOCAL" action="deck 2 get_level &#39;Vocal&#39;" />
+  <map value="D2_BAR_LEVEL_INSTRU" action="deck 2 get_level &#39;Instru&#39;" />
+  <map value="D2_BAR_LEVEL_BASS" action="deck 2 get_level &#39;Bass&#39;" />
+  <map value="D2_BAR_LEVEL_KICK" action="deck 2 get_level &#39;Kick&#39;" />
+  <map value="D2_BAR_LEVEL_HIHAT" action="deck 2 get_level &#39;HiHat&#39;" />
+  <map value="D3_VOLUME" action="deck 3 volume" />
+  <map value="D3_GAIN" action="deck 3 gain" />
+  <map value="D3_FILTER" action="deck 3 filter" />
+  <map value="D3_EQ_LOW" action="deck 3 eq_low" />
+  <map value="D3_EQ_MID" action="deck 3 eq_mid" />
+  <map value="D3_EQ_HIGH" action="deck 3 eq_high" />
+  <map value="D3_TEMPO" action="deck 3 pitch_slider" />
+  <map value="D3_STEM_VOCAL" action="deck 3 stem &#39;Vocal&#39;" />
+  <map value="D3_STEM_INSTRU" action="deck 3 stem &#39;Instru&#39;" />
+  <map value="D3_STEM_BASS" action="deck 3 stem &#39;Bass&#39;" />
+  <map value="D3_STEM_KICK" action="deck 3 stem &#39;Kick&#39;" />
+  <map value="D3_STEM_HIHAT" action="deck 3 stem &#39;HiHat&#39;" />
+  <map value="D3_FX1_SLIDER1" action="deck 3 effect_slider 1 1" />
+  <map value="D3_FX1_SLIDER2" action="deck 3 effect_slider 1 2" />
+  <map value="D3_FX2_SLIDER1" action="deck 3 effect_slider 2 1" />
+  <map value="D3_FX2_SLIDER2" action="deck 3 effect_slider 2 2" />
+  <map value="D3_FX3_SLIDER1" action="deck 3 effect_slider 3 1" />
+  <map value="D3_FX3_SLIDER2" action="deck 3 effect_slider 3 2" />
+  <map value="D3_JOG" action="deck 3 touchwheel" />
+  <map value="D3_TOUCH_ON" action="deck 3 touchwheel_touch on" />
+  <map value="D3_TOUCH_OFF" action="deck 3 touchwheel_touch off" />
+  <map value="D3_PLAY" action="deck 3 play" />
+  <map value="D3_PAUSE" action="deck 3 pause" />
+  <map value="D3_LOOP_EXIT" action="deck 3 loop_exit" />
+  <map value="D3_LOOP_DOUBLE" action="deck 3 loop_double" />
+  <map value="D3_LOOP_HALF" action="deck 3 loop_half" />
+  <map value="D3_LOOP_0_25" action="deck 3 loop 0.25" />
+  <map value="D3_LOOP_0_5" action="deck 3 loop 0.5" />
+  <map value="D3_LOOP_1" action="deck 3 loop 1" />
+  <map value="D3_LOOP_2" action="deck 3 loop 2" />
+  <map value="D3_LOOP_4" action="deck 3 loop 4" />
+  <map value="D3_LOOP_8" action="deck 3 loop 8" />
+  <map value="D3_LOOP_16" action="deck 3 loop 16" />
+  <map value="D3_LOOP_32" action="deck 3 loop 32" />
+  <map value="D3_JUMP_FWD_1" action="deck 3 beatjump +1" />
+  <map value="D3_JUMP_BACK_1" action="deck 3 beatjump -1" />
+  <map value="D3_JUMP_FWD_2" action="deck 3 beatjump +2" />
+  <map value="D3_JUMP_BACK_2" action="deck 3 beatjump -2" />
+  <map value="D3_JUMP_FWD_4" action="deck 3 beatjump +4" />
+  <map value="D3_JUMP_BACK_4" action="deck 3 beatjump -4" />
+  <map value="D3_JUMP_FWD_8" action="deck 3 beatjump +8" />
+  <map value="D3_JUMP_BACK_8" action="deck 3 beatjump -8" />
+  <map value="D3_JUMP_FWD_16" action="deck 3 beatjump +16" />
+  <map value="D3_JUMP_BACK_16" action="deck 3 beatjump -16" />
+  <map value="D3_JUMP_FWD_32" action="deck 3 beatjump +32" />
+  <map value="D3_JUMP_BACK_32" action="deck 3 beatjump -32" />
+  <map value="D3_LOOP_MOVE_FWD_1" action="deck 3 loop_move 1" />
+  <map value="D3_LOOP_MOVE_BACK_1" action="deck 3 loop_move -1" />
+  <map value="D3_LOOP_MOVE_FWD_4" action="deck 3 loop_move 4" />
+  <map value="D3_LOOP_MOVE_BACK_4" action="deck 3 loop_move -4" />
+  <map value="D3_NUDGE_FWD_5MS" action="deck 3 nudge +5ms" />
+  <map value="D3_NUDGE_BACK_5MS" action="deck 3 nudge -5ms" />
+  <map value="D3_NUDGE_FWD_10MS" action="deck 3 nudge +10ms" />
+  <map value="D3_NUDGE_BACK_10MS" action="deck 3 nudge -10ms" />
+  <map value="D3_NUDGE_FWD_20MS" action="deck 3 nudge +20ms" />
+  <map value="D3_NUDGE_BACK_20MS" action="deck 3 nudge -20ms" />
+  <map value="D3_NUDGE_FWD_50MS" action="deck 3 nudge +50ms" />
+  <map value="D3_NUDGE_BACK_50MS" action="deck 3 nudge -50ms" />
+  <map value="D3_BACKSPIN_1" action="deck 3 backspin 1bt" />
+  <map value="D3_BACKSPIN_2" action="deck 3 backspin 2bt" />
+  <map value="D3_BACKSPIN_4" action="deck 3 backspin 4bt" />
+  <map value="D3_GOTO_CUE_1" action="deck 3 goto_cue 1" />
+  <map value="D3_GOTO_CUE_2" action="deck 3 goto_cue 2" />
+  <map value="D3_GOTO_CUE_3" action="deck 3 goto_cue 3" />
+  <map value="D3_GOTO_CUE_4" action="deck 3 goto_cue 4" />
+  <map value="D3_GOTO_CUE_5" action="deck 3 goto_cue 5" />
+  <map value="D3_GOTO_CUE_6" action="deck 3 goto_cue 6" />
+  <map value="D3_GOTO_CUE_7" action="deck 3 goto_cue 7" />
+  <map value="D3_GOTO_CUE_8" action="deck 3 goto_cue 8" />
+  <map value="D3_FX1_ON" action="deck 3 effect_active 1 on" />
+  <map value="D3_FX1_OFF" action="deck 3 effect_active 1 off" />
+  <map value="D3_FX2_ON" action="deck 3 effect_active 2 on" />
+  <map value="D3_FX2_OFF" action="deck 3 effect_active 2 off" />
+  <map value="D3_FX3_ON" action="deck 3 effect_active 3 on" />
+  <map value="D3_FX3_OFF" action="deck 3 effect_active 3 off" />
+  <map value="D3_ECHO_ON" action="deck 3 effect_active &#39;Echo&#39; on" />
+  <map value="D3_ECHO_OFF" action="deck 3 effect_active &#39;Echo&#39; off" />
+  <map value="D3_MUTE_VOCAL_ON" action="deck 3 mute_stem &#39;Vocal&#39; on" />
+  <map value="D3_MUTE_VOCAL_OFF" action="deck 3 mute_stem &#39;Vocal&#39; off" />
+  <map value="D3_MUTE_INSTRU_ON" action="deck 3 mute_stem &#39;Instru&#39; on" />
+  <map value="D3_MUTE_INSTRU_OFF" action="deck 3 mute_stem &#39;Instru&#39; off" />
+  <map value="D3_MUTE_BASS_ON" action="deck 3 mute_stem &#39;Bass&#39; on" />
+  <map value="D3_MUTE_BASS_OFF" action="deck 3 mute_stem &#39;Bass&#39; off" />
+  <map value="D3_MUTE_KICK_ON" action="deck 3 mute_stem &#39;Kick&#39; on" />
+  <map value="D3_MUTE_KICK_OFF" action="deck 3 mute_stem &#39;Kick&#39; off" />
+  <map value="D3_MUTE_HIHAT_ON" action="deck 3 mute_stem &#39;HiHat&#39; on" />
+  <map value="D3_MUTE_HIHAT_OFF" action="deck 3 mute_stem &#39;HiHat&#39; off" />
+  <map value="D3_LED_PLAY" action="deck 3 play" />
+  <map value="D3_LED_LOADED" action="deck 3 loaded" />
+  <map value="D3_LED_STEMS_READY" action="deck 3 has_stems &#39;ready&#39;" />
+  <map value="D3_LED_AUDIBLE" action="deck 3 is_audible" />
+  <map value="D3_LED_LOOP" action="deck 3 loop" />
+  <map value="D3_LED_MUTE_VOCAL" action="deck 3 mute_stem &#39;Vocal&#39;" />
+  <map value="D3_LED_MUTE_INSTRU" action="deck 3 mute_stem &#39;Instru&#39;" />
+  <map value="D3_LED_MUTE_BASS" action="deck 3 mute_stem &#39;Bass&#39;" />
+  <map value="D3_LED_MUTE_KICK" action="deck 3 mute_stem &#39;Kick&#39;" />
+  <map value="D3_LED_MUTE_HIHAT" action="deck 3 mute_stem &#39;HiHat&#39;" />
+  <map value="D3_LED_FX1" action="deck 3 effect_active 1" />
+  <map value="D3_LED_FX2" action="deck 3 effect_active 2" />
+  <map value="D3_LED_FX3" action="deck 3 effect_active 3" />
+  <map value="D3_BAR_BEAT" action="deck 3 get_beat" />
+  <map value="D3_BAR_BEAT_BAR" action="deck 3 get_beat_bar" />
+  <map value="D3_BAR_VU" action="deck 3 get_vu_meter" />
+  <map value="D3_BAR_POSITION" action="deck 3 get_position" />
+  <map value="D3_BAR_TEMPO" action="deck 3 pitch_slider" />
+  <map value="D3_BAR_LEVEL_VOCAL" action="deck 3 get_level &#39;Vocal&#39;" />
+  <map value="D3_BAR_LEVEL_INSTRU" action="deck 3 get_level &#39;Instru&#39;" />
+  <map value="D3_BAR_LEVEL_BASS" action="deck 3 get_level &#39;Bass&#39;" />
+  <map value="D3_BAR_LEVEL_KICK" action="deck 3 get_level &#39;Kick&#39;" />
+  <map value="D3_BAR_LEVEL_HIHAT" action="deck 3 get_level &#39;HiHat&#39;" />
+  <map value="D4_VOLUME" action="deck 4 volume" />
+  <map value="D4_GAIN" action="deck 4 gain" />
+  <map value="D4_FILTER" action="deck 4 filter" />
+  <map value="D4_EQ_LOW" action="deck 4 eq_low" />
+  <map value="D4_EQ_MID" action="deck 4 eq_mid" />
+  <map value="D4_EQ_HIGH" action="deck 4 eq_high" />
+  <map value="D4_TEMPO" action="deck 4 pitch_slider" />
+  <map value="D4_STEM_VOCAL" action="deck 4 stem &#39;Vocal&#39;" />
+  <map value="D4_STEM_INSTRU" action="deck 4 stem &#39;Instru&#39;" />
+  <map value="D4_STEM_BASS" action="deck 4 stem &#39;Bass&#39;" />
+  <map value="D4_STEM_KICK" action="deck 4 stem &#39;Kick&#39;" />
+  <map value="D4_STEM_HIHAT" action="deck 4 stem &#39;HiHat&#39;" />
+  <map value="D4_FX1_SLIDER1" action="deck 4 effect_slider 1 1" />
+  <map value="D4_FX1_SLIDER2" action="deck 4 effect_slider 1 2" />
+  <map value="D4_FX2_SLIDER1" action="deck 4 effect_slider 2 1" />
+  <map value="D4_FX2_SLIDER2" action="deck 4 effect_slider 2 2" />
+  <map value="D4_FX3_SLIDER1" action="deck 4 effect_slider 3 1" />
+  <map value="D4_FX3_SLIDER2" action="deck 4 effect_slider 3 2" />
+  <map value="D4_JOG" action="deck 4 touchwheel" />
+  <map value="D4_TOUCH_ON" action="deck 4 touchwheel_touch on" />
+  <map value="D4_TOUCH_OFF" action="deck 4 touchwheel_touch off" />
+  <map value="D4_PLAY" action="deck 4 play" />
+  <map value="D4_PAUSE" action="deck 4 pause" />
+  <map value="D4_LOOP_EXIT" action="deck 4 loop_exit" />
+  <map value="D4_LOOP_DOUBLE" action="deck 4 loop_double" />
+  <map value="D4_LOOP_HALF" action="deck 4 loop_half" />
+  <map value="D4_LOOP_0_25" action="deck 4 loop 0.25" />
+  <map value="D4_LOOP_0_5" action="deck 4 loop 0.5" />
+  <map value="D4_LOOP_1" action="deck 4 loop 1" />
+  <map value="D4_LOOP_2" action="deck 4 loop 2" />
+  <map value="D4_LOOP_4" action="deck 4 loop 4" />
+  <map value="D4_LOOP_8" action="deck 4 loop 8" />
+  <map value="D4_LOOP_16" action="deck 4 loop 16" />
+  <map value="D4_LOOP_32" action="deck 4 loop 32" />
+  <map value="D4_JUMP_FWD_1" action="deck 4 beatjump +1" />
+  <map value="D4_JUMP_BACK_1" action="deck 4 beatjump -1" />
+  <map value="D4_JUMP_FWD_2" action="deck 4 beatjump +2" />
+  <map value="D4_JUMP_BACK_2" action="deck 4 beatjump -2" />
+  <map value="D4_JUMP_FWD_4" action="deck 4 beatjump +4" />
+  <map value="D4_JUMP_BACK_4" action="deck 4 beatjump -4" />
+  <map value="D4_JUMP_FWD_8" action="deck 4 beatjump +8" />
+  <map value="D4_JUMP_BACK_8" action="deck 4 beatjump -8" />
+  <map value="D4_JUMP_FWD_16" action="deck 4 beatjump +16" />
+  <map value="D4_JUMP_BACK_16" action="deck 4 beatjump -16" />
+  <map value="D4_JUMP_FWD_32" action="deck 4 beatjump +32" />
+  <map value="D4_JUMP_BACK_32" action="deck 4 beatjump -32" />
+  <map value="D4_LOOP_MOVE_FWD_1" action="deck 4 loop_move 1" />
+  <map value="D4_LOOP_MOVE_BACK_1" action="deck 4 loop_move -1" />
+  <map value="D4_LOOP_MOVE_FWD_4" action="deck 4 loop_move 4" />
+  <map value="D4_LOOP_MOVE_BACK_4" action="deck 4 loop_move -4" />
+  <map value="D4_NUDGE_FWD_5MS" action="deck 4 nudge +5ms" />
+  <map value="D4_NUDGE_BACK_5MS" action="deck 4 nudge -5ms" />
+  <map value="D4_NUDGE_FWD_10MS" action="deck 4 nudge +10ms" />
+  <map value="D4_NUDGE_BACK_10MS" action="deck 4 nudge -10ms" />
+  <map value="D4_NUDGE_FWD_20MS" action="deck 4 nudge +20ms" />
+  <map value="D4_NUDGE_BACK_20MS" action="deck 4 nudge -20ms" />
+  <map value="D4_NUDGE_FWD_50MS" action="deck 4 nudge +50ms" />
+  <map value="D4_NUDGE_BACK_50MS" action="deck 4 nudge -50ms" />
+  <map value="D4_BACKSPIN_1" action="deck 4 backspin 1bt" />
+  <map value="D4_BACKSPIN_2" action="deck 4 backspin 2bt" />
+  <map value="D4_BACKSPIN_4" action="deck 4 backspin 4bt" />
+  <map value="D4_GOTO_CUE_1" action="deck 4 goto_cue 1" />
+  <map value="D4_GOTO_CUE_2" action="deck 4 goto_cue 2" />
+  <map value="D4_GOTO_CUE_3" action="deck 4 goto_cue 3" />
+  <map value="D4_GOTO_CUE_4" action="deck 4 goto_cue 4" />
+  <map value="D4_GOTO_CUE_5" action="deck 4 goto_cue 5" />
+  <map value="D4_GOTO_CUE_6" action="deck 4 goto_cue 6" />
+  <map value="D4_GOTO_CUE_7" action="deck 4 goto_cue 7" />
+  <map value="D4_GOTO_CUE_8" action="deck 4 goto_cue 8" />
+  <map value="D4_FX1_ON" action="deck 4 effect_active 1 on" />
+  <map value="D4_FX1_OFF" action="deck 4 effect_active 1 off" />
+  <map value="D4_FX2_ON" action="deck 4 effect_active 2 on" />
+  <map value="D4_FX2_OFF" action="deck 4 effect_active 2 off" />
+  <map value="D4_FX3_ON" action="deck 4 effect_active 3 on" />
+  <map value="D4_FX3_OFF" action="deck 4 effect_active 3 off" />
+  <map value="D4_ECHO_ON" action="deck 4 effect_active &#39;Echo&#39; on" />
+  <map value="D4_ECHO_OFF" action="deck 4 effect_active &#39;Echo&#39; off" />
+  <map value="D4_MUTE_VOCAL_ON" action="deck 4 mute_stem &#39;Vocal&#39; on" />
+  <map value="D4_MUTE_VOCAL_OFF" action="deck 4 mute_stem &#39;Vocal&#39; off" />
+  <map value="D4_MUTE_INSTRU_ON" action="deck 4 mute_stem &#39;Instru&#39; on" />
+  <map value="D4_MUTE_INSTRU_OFF" action="deck 4 mute_stem &#39;Instru&#39; off" />
+  <map value="D4_MUTE_BASS_ON" action="deck 4 mute_stem &#39;Bass&#39; on" />
+  <map value="D4_MUTE_BASS_OFF" action="deck 4 mute_stem &#39;Bass&#39; off" />
+  <map value="D4_MUTE_KICK_ON" action="deck 4 mute_stem &#39;Kick&#39; on" />
+  <map value="D4_MUTE_KICK_OFF" action="deck 4 mute_stem &#39;Kick&#39; off" />
+  <map value="D4_MUTE_HIHAT_ON" action="deck 4 mute_stem &#39;HiHat&#39; on" />
+  <map value="D4_MUTE_HIHAT_OFF" action="deck 4 mute_stem &#39;HiHat&#39; off" />
+  <map value="D4_LED_PLAY" action="deck 4 play" />
+  <map value="D4_LED_LOADED" action="deck 4 loaded" />
+  <map value="D4_LED_STEMS_READY" action="deck 4 has_stems &#39;ready&#39;" />
+  <map value="D4_LED_AUDIBLE" action="deck 4 is_audible" />
+  <map value="D4_LED_LOOP" action="deck 4 loop" />
+  <map value="D4_LED_MUTE_VOCAL" action="deck 4 mute_stem &#39;Vocal&#39;" />
+  <map value="D4_LED_MUTE_INSTRU" action="deck 4 mute_stem &#39;Instru&#39;" />
+  <map value="D4_LED_MUTE_BASS" action="deck 4 mute_stem &#39;Bass&#39;" />
+  <map value="D4_LED_MUTE_KICK" action="deck 4 mute_stem &#39;Kick&#39;" />
+  <map value="D4_LED_MUTE_HIHAT" action="deck 4 mute_stem &#39;HiHat&#39;" />
+  <map value="D4_LED_FX1" action="deck 4 effect_active 1" />
+  <map value="D4_LED_FX2" action="deck 4 effect_active 2" />
+  <map value="D4_LED_FX3" action="deck 4 effect_active 3" />
+  <map value="D4_BAR_BEAT" action="deck 4 get_beat" />
+  <map value="D4_BAR_BEAT_BAR" action="deck 4 get_beat_bar" />
+  <map value="D4_BAR_VU" action="deck 4 get_vu_meter" />
+  <map value="D4_BAR_POSITION" action="deck 4 get_position" />
+  <map value="D4_BAR_TEMPO" action="deck 4 pitch_slider" />
+  <map value="D4_BAR_LEVEL_VOCAL" action="deck 4 get_level &#39;Vocal&#39;" />
+  <map value="D4_BAR_LEVEL_INSTRU" action="deck 4 get_level &#39;Instru&#39;" />
+  <map value="D4_BAR_LEVEL_BASS" action="deck 4 get_level &#39;Bass&#39;" />
+  <map value="D4_BAR_LEVEL_KICK" action="deck 4 get_level &#39;Kick&#39;" />
+  <map value="D4_BAR_LEVEL_HIHAT" action="deck 4 get_level &#39;HiHat&#39;" />
+  <map value="MIX_CROSSFADER" action="crossfader" />
+  <map value="MIX_MASTER_VOLUME" action="master_volume" />
+  <map value="MIX_BAR_VU" action="get_vu_meter" />
+</mapper>

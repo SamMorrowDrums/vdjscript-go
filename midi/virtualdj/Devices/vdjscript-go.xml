@@ -1,0 +1,446 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<device name="VDJSCRIPTGO" author="vdjscript-go" description="vdjscript-go virtual controller" version="800" type="MIDI" decks="4" drivername="IAC Driver vdjscript-go" drivernameout="IAC Driver vdjscript-go" macdrivername="IAC Driver vdjscript-go" macdrivernameout="IAC Driver vdjscript-go">
+  <slider cc="0x20" ccmsb="0x00" ghost="false" channel="0" name="D1_VOLUME" />
+  <slider cc="0x21" ccmsb="0x01" ghost="false" channel="0" name="D1_GAIN" />
+  <slider cc="0x22" ccmsb="0x02" ghost="false" channel="0" name="D1_FILTER" />
+  <slider cc="0x23" ccmsb="0x03" ghost="false" channel="0" name="D1_EQ_LOW" />
+  <slider cc="0x24" ccmsb="0x04" ghost="false" channel="0" name="D1_EQ_MID" />
+  <slider cc="0x25" ccmsb="0x05" ghost="false" channel="0" name="D1_EQ_HIGH" />
+  <slider cc="0x26" ccmsb="0x06" ghost="false" channel="0" name="D1_TEMPO" />
+  <slider cc="0x27" ccmsb="0x07" ghost="false" channel="0" name="D1_STEM_VOCAL" />
+  <slider cc="0x28" ccmsb="0x08" ghost="false" channel="0" name="D1_STEM_INSTRU" />
+  <slider cc="0x29" ccmsb="0x09" ghost="false" channel="0" name="D1_STEM_BASS" />
+  <slider cc="0x2A" ccmsb="0x0A" ghost="false" channel="0" name="D1_STEM_KICK" />
+  <slider cc="0x2B" ccmsb="0x0B" ghost="false" channel="0" name="D1_STEM_HIHAT" />
+  <slider cc="0x2C" ccmsb="0x0C" ghost="false" channel="0" name="D1_FX1_SLIDER1" />
+  <slider cc="0x2D" ccmsb="0x0D" ghost="false" channel="0" name="D1_FX1_SLIDER2" />
+  <slider cc="0x2E" ccmsb="0x0E" ghost="false" channel="0" name="D1_FX2_SLIDER1" />
+  <slider cc="0x2F" ccmsb="0x0F" ghost="false" channel="0" name="D1_FX2_SLIDER2" />
+  <slider cc="0x30" ccmsb="0x10" ghost="false" channel="0" name="D1_FX3_SLIDER1" />
+  <slider cc="0x31" ccmsb="0x11" ghost="false" channel="0" name="D1_FX3_SLIDER2" />
+  <jog cc="0x40" zero="0x40" full="4096" channel="0" name="D1_JOG" />
+  <button note="0x00" channel="0" name="D1_TOUCH_ON" />
+  <button note="0x01" channel="0" name="D1_TOUCH_OFF" />
+  <button note="0x02" channel="0" name="D1_PLAY" />
+  <button note="0x03" channel="0" name="D1_PAUSE" />
+  <button note="0x04" channel="0" name="D1_LOOP_EXIT" />
+  <button note="0x05" channel="0" name="D1_LOOP_DOUBLE" />
+  <button note="0x06" channel="0" name="D1_LOOP_HALF" />
+  <button note="0x07" channel="0" name="D1_LOOP_0_25" />
+  <button note="0x08" channel="0" name="D1_LOOP_0_5" />
+  <button note="0x09" channel="0" name="D1_LOOP_1" />
+  <button note="0x0A" channel="0" name="D1_LOOP_2" />
+  <button note="0x0B" channel="0" name="D1_LOOP_4" />
+  <button note="0x0C" channel="0" name="D1_LOOP_8" />
+  <button note="0x0D" channel="0" name="D1_LOOP_16" />
+  <button note="0x0E" channel="0" name="D1_LOOP_32" />
+  <button note="0x0F" channel="0" name="D1_JUMP_FWD_1" />
+  <button note="0x10" channel="0" name="D1_JUMP_BACK_1" />
+  <button note="0x11" channel="0" name="D1_JUMP_FWD_2" />
+  <button note="0x12" channel="0" name="D1_JUMP_BACK_2" />
+  <button note="0x13" channel="0" name="D1_JUMP_FWD_4" />
+  <button note="0x14" channel="0" name="D1_JUMP_BACK_4" />
+  <button note="0x15" channel="0" name="D1_JUMP_FWD_8" />
+  <button note="0x16" channel="0" name="D1_JUMP_BACK_8" />
+  <button note="0x17" channel="0" name="D1_JUMP_FWD_16" />
+  <button note="0x18" channel="0" name="D1_JUMP_BACK_16" />
+  <button note="0x19" channel="0" name="D1_JUMP_FWD_32" />
+  <button note="0x1A" channel="0" name="D1_JUMP_BACK_32" />
+  <button note="0x1B" channel="0" name="D1_LOOP_MOVE_FWD_1" />
+  <button note="0x1C" channel="0" name="D1_LOOP_MOVE_BACK_1" />
+  <button note="0x1D" channel="0" name="D1_LOOP_MOVE_FWD_4" />
+  <button note="0x1E" channel="0" name="D1_LOOP_MOVE_BACK_4" />
+  <button note="0x1F" channel="0" name="D1_NUDGE_FWD_5MS" />
+  <button note="0x20" channel="0" name="D1_NUDGE_BACK_5MS" />
+  <button note="0x21" channel="0" name="D1_NUDGE_FWD_10MS" />
+  <button note="0x22" channel="0" name="D1_NUDGE_BACK_10MS" />
+  <button note="0x23" channel="0" name="D1_NUDGE_FWD_20MS" />
+  <button note="0x24" channel="0" name="D1_NUDGE_BACK_20MS" />
+  <button note="0x25" channel="0" name="D1_NUDGE_FWD_50MS" />
+  <button note="0x26" channel="0" name="D1_NUDGE_BACK_50MS" />
+  <button note="0x27" channel="0" name="D1_BACKSPIN_1" />
+  <button note="0x28" channel="0" name="D1_BACKSPIN_2" />
+  <button note="0x29" channel="0" name="D1_BACKSPIN_4" />
+  <button note="0x2A" channel="0" name="D1_GOTO_CUE_1" />
+  <button note="0x2B" channel="0" name="D1_GOTO_CUE_2" />
+  <button note="0x2C" channel="0" name="D1_GOTO_CUE_3" />
+  <button note="0x2D" channel="0" name="D1_GOTO_CUE_4" />
+  <button note="0x2E" channel="0" name="D1_GOTO_CUE_5" />
+  <button note="0x2F" channel="0" name="D1_GOTO_CUE_6" />
+  <button note="0x30" channel="0" name="D1_GOTO_CUE_7" />
+  <button note="0x31" channel="0" name="D1_GOTO_CUE_8" />
+  <button note="0x32" channel="0" name="D1_FX1_ON" />
+  <button note="0x33" channel="0" name="D1_FX1_OFF" />
+  <button note="0x34" channel="0" name="D1_FX2_ON" />
+  <button note="0x35" channel="0" name="D1_FX2_OFF" />
+  <button note="0x36" channel="0" name="D1_FX3_ON" />
+  <button note="0x37" channel="0" name="D1_FX3_OFF" />
+  <button note="0x38" channel="0" name="D1_ECHO_ON" />
+  <button note="0x39" channel="0" name="D1_ECHO_OFF" />
+  <button note="0x3A" channel="0" name="D1_MUTE_VOCAL_ON" />
+  <button note="0x3B" channel="0" name="D1_MUTE_VOCAL_OFF" />
+  <button note="0x3C" channel="0" name="D1_MUTE_INSTRU_ON" />
+  <button note="0x3D" channel="0" name="D1_MUTE_INSTRU_OFF" />
+  <button note="0x3E" channel="0" name="D1_MUTE_BASS_ON" />
+  <button note="0x3F" channel="0" name="D1_MUTE_BASS_OFF" />
+  <button note="0x40" channel="0" name="D1_MUTE_KICK_ON" />
+  <button note="0x41" channel="0" name="D1_MUTE_KICK_OFF" />
+  <button note="0x42" channel="0" name="D1_MUTE_HIHAT_ON" />
+  <button note="0x43" channel="0" name="D1_MUTE_HIHAT_OFF" />
+  <led note="0x00" channel="4" name="D1_LED_PLAY" />
+  <led note="0x01" channel="4" name="D1_LED_LOADED" />
+  <led note="0x02" channel="4" name="D1_LED_STEMS_READY" />
+  <led note="0x03" channel="4" name="D1_LED_AUDIBLE" />
+  <led note="0x04" channel="4" name="D1_LED_LOOP" />
+  <led note="0x08" channel="4" name="D1_LED_MUTE_VOCAL" />
+  <led note="0x09" channel="4" name="D1_LED_MUTE_INSTRU" />
+  <led note="0x0A" channel="4" name="D1_LED_MUTE_BASS" />
+  <led note="0x0B" channel="4" name="D1_LED_MUTE_KICK" />
+  <led note="0x0C" channel="4" name="D1_LED_MUTE_HIHAT" />
+  <led note="0x10" channel="4" name="D1_LED_FX1" />
+  <led note="0x11" channel="4" name="D1_LED_FX2" />
+  <led note="0x12" channel="4" name="D1_LED_FX3" />
+  <bar cc="0x00" channel="4" name="D1_BAR_BEAT" />
+  <bar cc="0x01" channel="4" name="D1_BAR_BEAT_BAR" />
+  <bar cc="0x02" channel="4" name="D1_BAR_VU" />
+  <bar cc="0x03" channel="4" name="D1_BAR_POSITION" />
+  <bar cc="0x04" channel="4" name="D1_BAR_TEMPO" />
+  <bar cc="0x08" channel="4" name="D1_BAR_LEVEL_VOCAL" />
+  <bar cc="0x09" channel="4" name="D1_BAR_LEVEL_INSTRU" />
+  <bar cc="0x0A" channel="4" name="D1_BAR_LEVEL_BASS" />
+  <bar cc="0x0B" channel="4" name="D1_BAR_LEVEL_KICK" />
+  <bar cc="0x0C" channel="4" name="D1_BAR_LEVEL_HIHAT" />
+  <slider cc="0x20" ccmsb="0x00" ghost="false" channel="1" name="D2_VOLUME" />
+  <slider cc="0x21" ccmsb="0x01" ghost="false" channel="1" name="D2_GAIN" />
+  <slider cc="0x22" ccmsb="0x02" ghost="false" channel="1" name="D2_FILTER" />
+  <slider cc="0x23" ccmsb="0x03" ghost="false" channel="1" name="D2_EQ_LOW" />
+  <slider cc="0x24" ccmsb="0x04" ghost="false" channel="1" name="D2_EQ_MID" />
+  <slider cc="0x25" ccmsb="0x05" ghost="false" channel="1" name="D2_EQ_HIGH" />
+  <slider cc="0x26" ccmsb="0x06" ghost="false" channel="1" name="D2_TEMPO" />
+  <slider cc="0x27" ccmsb="0x07" ghost="false" channel="1" name="D2_STEM_VOCAL" />
+  <slider cc="0x28" ccmsb="0x08" ghost="false" channel="1" name="D2_STEM_INSTRU" />
+  <slider cc="0x29" ccmsb="0x09" ghost="false" channel="1" name="D2_STEM_BASS" />
+  <slider cc="0x2A" ccmsb="0x0A" ghost="false" channel="1" name="D2_STEM_KICK" />
+  <slider cc="0x2B" ccmsb="0x0B" ghost="false" channel="1" name="D2_STEM_HIHAT" />
+  <slider cc="0x2C" ccmsb="0x0C" ghost="false" channel="1" name="D2_FX1_SLIDER1" />
+  <slider cc="0x2D" ccmsb="0x0D" ghost="false" channel="1" name="D2_FX1_SLIDER2" />
+  <slider cc="0x2E" ccmsb="0x0E" ghost="false" channel="1" name="D2_FX2_SLIDER1" />
+  <slider cc="0x2F" ccmsb="0x0F" ghost="false" channel="1" name="D2_FX2_SLIDER2" />
+  <slider cc="0x30" ccmsb="0x10" ghost="false" channel="1" name="D2_FX3_SLIDER1" />
+  <slider cc="0x31" ccmsb="0x11" ghost="false" channel="1" name="D2_FX3_SLIDER2" />
+  <jog cc="0x40" zero="0x40" full="4096" channel="1" name="D2_JOG" />
+  <button note="0x00" channel="1" name="D2_TOUCH_ON" />
+  <button note="0x01" channel="1" name="D2_TOUCH_OFF" />
+  <button note="0x02" channel="1" name="D2_PLAY" />
+  <button note="0x03" channel="1" name="D2_PAUSE" />
+  <button note="0x04" channel="1" name="D2_LOOP_EXIT" />
+  <button note="0x05" channel="1" name="D2_LOOP_DOUBLE" />
+  <button note="0x06" channel="1" name="D2_LOOP_HALF" />
+  <button note="0x07" channel="1" name="D2_LOOP_0_25" />
+  <button note="0x08" channel="1" name="D2_LOOP_0_5" />
+  <button note="0x09" channel="1" name="D2_LOOP_1" />
+  <button note="0x0A" channel="1" name="D2_LOOP_2" />
+  <button note="0x0B" channel="1" name="D2_LOOP_4" />
+  <button note="0x0C" channel="1" name="D2_LOOP_8" />
+  <button note="0x0D" channel="1" name="D2_LOOP_16" />
+  <button note="0x0E" channel="1" name="D2_LOOP_32" />
+  <button note="0x0F" channel="1" name="D2_JUMP_FWD_1" />
+  <button note="0x10" channel="1" name="D2_JUMP_BACK_1" />
+  <button note="0x11" channel="1" name="D2_JUMP_FWD_2" />
+  <button note="0x12" channel="1" name="D2_JUMP_BACK_2" />
+  <button note="0x13" channel="1" name="D2_JUMP_FWD_4" />
+  <button note="0x14" channel="1" name="D2_JUMP_BACK_4" />
+  <button note="0x15" channel="1" name="D2_JUMP_FWD_8" />
+  <button note="0x16" channel="1" name="D2_JUMP_BACK_8" />
+  <button note="0x17" channel="1" name="D2_JUMP_FWD_16" />
+  <button note="0x18" channel="1" name="D2_JUMP_BACK_16" />
+  <button note="0x19" channel="1" name="D2_JUMP_FWD_32" />
+  <button note="0x1A" channel="1" name="D2_JUMP_BACK_32" />
+  <button note="0x1B" channel="1" name="D2_LOOP_MOVE_FWD_1" />
+  <button note="0x1C" channel="1" name="D2_LOOP_MOVE_BACK_1" />
+  <button note="0x1D" channel="1" name="D2_LOOP_MOVE_FWD_4" />
+  <button note="0x1E" channel="1" name="D2_LOOP_MOVE_BACK_4" />
+  <button note="0x1F" channel="1" name="D2_NUDGE_FWD_5MS" />
+  <button note="0x20" channel="1" name="D2_NUDGE_BACK_5MS" />
+  <button note="0x21" channel="1" name="D2_NUDGE_FWD_10MS" />
+  <button note="0x22" channel="1" name="D2_NUDGE_BACK_10MS" />
+  <button note="0x23" channel="1" name="D2_NUDGE_FWD_20MS" />
+  <button note="0x24" channel="1" name="D2_NUDGE_BACK_20MS" />
+  <button note="0x25" channel="1" name="D2_NUDGE_FWD_50MS" />
+  <button note="0x26" channel="1" name="D2_NUDGE_BACK_50MS" />
+  <button note="0x27" channel="1" name="D2_BACKSPIN_1" />
+  <button note="0x28" channel="1" name="D2_BACKSPIN_2" />
+  <button note="0x29" channel="1" name="D2_BACKSPIN_4" />
+  <button note="0x2A" channel="1" name="D2_GOTO_CUE_1" />
+  <button note="0x2B" channel="1" name="D2_GOTO_CUE_2" />
+  <button note="0x2C" channel="1" name="D2_GOTO_CUE_3" />
+  <button note="0x2D" channel="1" name="D2_GOTO_CUE_4" />
+  <button note="0x2E" channel="1" name="D2_GOTO_CUE_5" />
+  <button note="0x2F" channel="1" name="D2_GOTO_CUE_6" />
+  <button note="0x30" channel="1" name="D2_GOTO_CUE_7" />
+  <button note="0x31" channel="1" name="D2_GOTO_CUE_8" />
+  <button note="0x32" channel="1" name="D2_FX1_ON" />
+  <button note="0x33" channel="1" name="D2_FX1_OFF" />
+  <button note="0x34" channel="1" name="D2_FX2_ON" />
+  <button note="0x35" channel="1" name="D2_FX2_OFF" />
+  <button note="0x36" channel="1" name="D2_FX3_ON" />
+  <button note="0x37" channel="1" name="D2_FX3_OFF" />
+  <button note="0x38" channel="1" name="D2_ECHO_ON" />
+  <button note="0x39" channel="1" name="D2_ECHO_OFF" />
+  <button note="0x3A" channel="1" name="D2_MUTE_VOCAL_ON" />
+  <button note="0x3B" channel="1" name="D2_MUTE_VOCAL_OFF" />
+  <button note="0x3C" channel="1" name="D2_MUTE_INSTRU_ON" />
+  <button note="0x3D" channel="1" name="D2_MUTE_INSTRU_OFF" />
+  <button note="0x3E" channel="1" name="D2_MUTE_BASS_ON" />
+  <button note="0x3F" channel="1" name="D2_MUTE_BASS_OFF" />
+  <button note="0x40" channel="1" name="D2_MUTE_KICK_ON" />
+  <button note="0x41" channel="1" name="D2_MUTE_KICK_OFF" />
+  <button note="0x42" channel="1" name="D2_MUTE_HIHAT_ON" />
+  <button note="0x43" channel="1" name="D2_MUTE_HIHAT_OFF" />
+  <led note="0x00" channel="5" name="D2_LED_PLAY" />
+  <led note="0x01" channel="5" name="D2_LED_LOADED" />
+  <led note="0x02" channel="5" name="D2_LED_STEMS_READY" />
+  <led note="0x03" channel="5" name="D2_LED_AUDIBLE" />
+  <led note="0x04" channel="5" name="D2_LED_LOOP" />
+  <led note="0x08" channel="5" name="D2_LED_MUTE_VOCAL" />
+  <led note="0x09" channel="5" name="D2_LED_MUTE_INSTRU" />
+  <led note="0x0A" channel="5" name="D2_LED_MUTE_BASS" />
+  <led note="0x0B" channel="5" name="D2_LED_MUTE_KICK" />
+  <led note="0x0C" channel="5" name="D2_LED_MUTE_HIHAT" />
+  <led note="0x10" channel="5" name="D2_LED_FX1" />
+  <led note="0x11" channel="5" name="D2_LED_FX2" />
+  <led note="0x12" channel="5" name="D2_LED_FX3" />
+  <bar cc="0x00" channel="5" name="D2_BAR_BEAT" />
+  <bar cc="0x01" channel="5" name="D2_BAR_BEAT_BAR" />
+  <bar cc="0x02" channel="5" name="D2_BAR_VU" />
+  <bar cc="0x03" channel="5" name="D2_BAR_POSITION" />
+  <bar cc="0x04" channel="5" name="D2_BAR_TEMPO" />
+  <bar cc="0x08" channel="5" name="D2_BAR_LEVEL_VOCAL" />
+  <bar cc="0x09" channel="5" name="D2_BAR_LEVEL_INSTRU" />
+  <bar cc="0x0A" channel="5" name="D2_BAR_LEVEL_BASS" />
+  <bar cc="0x0B" channel="5" name="D2_BAR_LEVEL_KICK" />
+  <bar cc="0x0C" channel="5" name="D2_BAR_LEVEL_HIHAT" />
+  <slider cc="0x20" ccmsb="0x00" ghost="false" channel="2" name="D3_VOLUME" />
+  <slider cc="0x21" ccmsb="0x01" ghost="false" channel="2" name="D3_GAIN" />
+  <slider cc="0x22" ccmsb="0x02" ghost="false" channel="2" name="D3_FILTER" />
+  <slider cc="0x23" ccmsb="0x03" ghost="false" channel="2" name="D3_EQ_LOW" />
+  <slider cc="0x24" ccmsb="0x04" ghost="false" channel="2" name="D3_EQ_MID" />
+  <slider cc="0x25" ccmsb="0x05" ghost="false" channel="2" name="D3_EQ_HIGH" />
+  <slider cc="0x26" ccmsb="0x06" ghost="false" channel="2" name="D3_TEMPO" />
+  <slider cc="0x27" ccmsb="0x07" ghost="false" channel="2" name="D3_STEM_VOCAL" />
+  <slider cc="0x28" ccmsb="0x08" ghost="false" channel="2" name="D3_STEM_INSTRU" />
+  <slider cc="0x29" ccmsb="0x09" ghost="false" channel="2" name="D3_STEM_BASS" />
+  <slider cc="0x2A" ccmsb="0x0A" ghost="false" channel="2" name="D3_STEM_KICK" />
+  <slider cc="0x2B" ccmsb="0x0B" ghost="false" channel="2" name="D3_STEM_HIHAT" />
+  <slider cc="0x2C" ccmsb="0x0C" ghost="false" channel="2" name="D3_FX1_SLIDER1" />
+  <slider cc="0x2D" ccmsb="0x0D" ghost="false" channel="2" name="D3_FX1_SLIDER2" />
+  <slider cc="0x2E" ccmsb="0x0E" ghost="false" channel="2" name="D3_FX2_SLIDER1" />
+  <slider cc="0x2F" ccmsb="0x0F" ghost="false" channel="2" name="D3_FX2_SLIDER2" />
+  <slider cc="0x30" ccmsb="0x10" ghost="false" channel="2" name="D3_FX3_SLIDER1" />
+  <slider cc="0x31" ccmsb="0x11" ghost="false" channel="2" name="D3_FX3_SLIDER2" />
+  <jog cc="0x40" zero="0x40" full="4096" channel="2" name="D3_JOG" />
+  <button note="0x00" channel="2" name="D3_TOUCH_ON" />
+  <button note="0x01" channel="2" name="D3_TOUCH_OFF" />
+  <button note="0x02" channel="2" name="D3_PLAY" />
+  <button note="0x03" channel="2" name="D3_PAUSE" />
+  <button note="0x04" channel="2" name="D3_LOOP_EXIT" />
+  <button note="0x05" channel="2" name="D3_LOOP_DOUBLE" />
+  <button note="0x06" channel="2" name="D3_LOOP_HALF" />
+  <button note="0x07" channel="2" name="D3_LOOP_0_25" />
+  <button note="0x08" channel="2" name="D3_LOOP_0_5" />
+  <button note="0x09" channel="2" name="D3_LOOP_1" />
+  <button note="0x0A" channel="2" name="D3_LOOP_2" />
+  <button note="0x0B" channel="2" name="D3_LOOP_4" />
+  <button note="0x0C" channel="2" name="D3_LOOP_8" />
+  <button note="0x0D" channel="2" name="D3_LOOP_16" />
+  <button note="0x0E" channel="2" name="D3_LOOP_32" />
+  <button note="0x0F" channel="2" name="D3_JUMP_FWD_1" />
+  <button note="0x10" channel="2" name="D3_JUMP_BACK_1" />
+  <button note="0x11" channel="2" name="D3_JUMP_FWD_2" />
+  <button note="0x12" channel="2" name="D3_JUMP_BACK_2" />
+  <button note="0x13" channel="2" name="D3_JUMP_FWD_4" />
+  <button note="0x14" channel="2" name="D3_JUMP_BACK_4" />
+  <button note="0x15" channel="2" name="D3_JUMP_FWD_8" />
+  <button note="0x16" channel="2" name="D3_JUMP_BACK_8" />
+  <button note="0x17" channel="2" name="D3_JUMP_FWD_16" />
+  <button note="0x18" channel="2" name="D3_JUMP_BACK_16" />
+  <button note="0x19" channel="2" name="D3_JUMP_FWD_32" />
+  <button note="0x1A" channel="2" name="D3_JUMP_BACK_32" />
+  <button note="0x1B" channel="2" name="D3_LOOP_MOVE_FWD_1" />
+  <button note="0x1C" channel="2" name="D3_LOOP_MOVE_BACK_1" />
+  <button note="0x1D" channel="2" name="D3_LOOP_MOVE_FWD_4" />
+  <button note="0x1E" channel="2" name="D3_LOOP_MOVE_BACK_4" />
+  <button note="0x1F" channel="2" name="D3_NUDGE_FWD_5MS" />
+  <button note="0x20" channel="2" name="D3_NUDGE_BACK_5MS" />
+  <button note="0x21" channel="2" name="D3_NUDGE_FWD_10MS" />
+  <button note="0x22" channel="2" name="D3_NUDGE_BACK_10MS" />
+  <button note="0x23" channel="2" name="D3_NUDGE_FWD_20MS" />
+  <button note="0x24" channel="2" name="D3_NUDGE_BACK_20MS" />
+  <button note="0x25" channel="2" name="D3_NUDGE_FWD_50MS" />
+  <button note="0x26" channel="2" name="D3_NUDGE_BACK_50MS" />
+  <button note="0x27" channel="2" name="D3_BACKSPIN_1" />
+  <button note="0x28" channel="2" name="D3_BACKSPIN_2" />
+  <button note="0x29" channel="2" name="D3_BACKSPIN_4" />
+  <button note="0x2A" channel="2" name="D3_GOTO_CUE_1" />
+  <button note="0x2B" channel="2" name="D3_GOTO_CUE_2" />
+  <button note="0x2C" channel="2" name="D3_GOTO_CUE_3" />
+  <button note="0x2D" channel="2" name="D3_GOTO_CUE_4" />
+  <button note="0x2E" channel="2" name="D3_GOTO_CUE_5" />
+  <button note="0x2F" channel="2" name="D3_GOTO_CUE_6" />
+  <button note="0x30" channel="2" name="D3_GOTO_CUE_7" />
+  <button note="0x31" channel="2" name="D3_GOTO_CUE_8" />
+  <button note="0x32" channel="2" name="D3_FX1_ON" />
+  <button note="0x33" channel="2" name="D3_FX1_OFF" />
+  <button note="0x34" channel="2" name="D3_FX2_ON" />
+  <button note="0x35" channel="2" name="D3_FX2_OFF" />
+  <button note="0x36" channel="2" name="D3_FX3_ON" />
+  <button note="0x37" channel="2" name="D3_FX3_OFF" />
+  <button note="0x38" channel="2" name="D3_ECHO_ON" />
+  <button note="0x39" channel="2" name="D3_ECHO_OFF" />
+  <button note="0x3A" channel="2" name="D3_MUTE_VOCAL_ON" />
+  <button note="0x3B" channel="2" name="D3_MUTE_VOCAL_OFF" />
+  <button note="0x3C" channel="2" name="D3_MUTE_INSTRU_ON" />
+  <button note="0x3D" channel="2" name="D3_MUTE_INSTRU_OFF" />
+  <button note="0x3E" channel="2" name="D3_MUTE_BASS_ON" />
+  <button note="0x3F" channel="2" name="D3_MUTE_BASS_OFF" />
+  <button note="0x40" channel="2" name="D3_MUTE_KICK_ON" />
+  <button note="0x41" channel="2" name="D3_MUTE_KICK_OFF" />
+  <button note="0x42" channel="2" name="D3_MUTE_HIHAT_ON" />
+  <button note="0x43" channel="2" name="D3_MUTE_HIHAT_OFF" />
+  <led note="0x00" channel="6" name="D3_LED_PLAY" />
+  <led note="0x01" channel="6" name="D3_LED_LOADED" />
+  <led note="0x02" channel="6" name="D3_LED_STEMS_READY" />
+  <led note="0x03" channel="6" name="D3_LED_AUDIBLE" />
+  <led note="0x04" channel="6" name="D3_LED_LOOP" />
+  <led note="0x08" channel="6" name="D3_LED_MUTE_VOCAL" />
+  <led note="0x09" channel="6" name="D3_LED_MUTE_INSTRU" />
+  <led note="0x0A" channel="6" name="D3_LED_MUTE_BASS" />
+  <led note="0x0B" channel="6" name="D3_LED_MUTE_KICK" />
+  <led note="0x0C" channel="6" name="D3_LED_MUTE_HIHAT" />
+  <led note="0x10" channel="6" name="D3_LED_FX1" />
+  <led note="0x11" channel="6" name="D3_LED_FX2" />
+  <led note="0x12" channel="6" name="D3_LED_FX3" />
+  <bar cc="0x00" channel="6" name="D3_BAR_BEAT" />
+  <bar cc="0x01" channel="6" name="D3_BAR_BEAT_BAR" />
+  <bar cc="0x02" channel="6" name="D3_BAR_VU" />
+  <bar cc="0x03" channel="6" name="D3_BAR_POSITION" />
+  <bar cc="0x04" channel="6" name="D3_BAR_TEMPO" />
+  <bar cc="0x08" channel="6" name="D3_BAR_LEVEL_VOCAL" />
+  <bar cc="0x09" channel="6" name="D3_BAR_LEVEL_INSTRU" />
+  <bar cc="0x0A" channel="6" name="D3_BAR_LEVEL_BASS" />
+  <bar cc="0x0B" channel="6" name="D3_BAR_LEVEL_KICK" />
+  <bar cc="0x0C" channel="6" name="D3_BAR_LEVEL_HIHAT" />
+  <slider cc="0x20" ccmsb="0x00" ghost="false" channel="3" name="D4_VOLUME" />
+  <slider cc="0x21" ccmsb="0x01" ghost="false" channel="3" name="D4_GAIN" />
+  <slider cc="0x22" ccmsb="0x02" ghost="false" channel="3" name="D4_FILTER" />
+  <slider cc="0x23" ccmsb="0x03" ghost="false" channel="3" name="D4_EQ_LOW" />
+  <slider cc="0x24" ccmsb="0x04" ghost="false" channel="3" name="D4_EQ_MID" />
+  <slider cc="0x25" ccmsb="0x05" ghost="false" channel="3" name="D4_EQ_HIGH" />
+  <slider cc="0x26" ccmsb="0x06" ghost="false" channel="3" name="D4_TEMPO" />
+  <slider cc="0x27" ccmsb="0x07" ghost="false" channel="3" name="D4_STEM_VOCAL" />
+  <slider cc="0x28" ccmsb="0x08" ghost="false" channel="3" name="D4_STEM_INSTRU" />
+  <slider cc="0x29" ccmsb="0x09" ghost="false" channel="3" name="D4_STEM_BASS" />
+  <slider cc="0x2A" ccmsb="0x0A" ghost="false" channel="3" name="D4_STEM_KICK" />
+  <slider cc="0x2B" ccmsb="0x0B" ghost="false" channel="3" name="D4_STEM_HIHAT" />
+  <slider cc="0x2C" ccmsb="0x0C" ghost="false" channel="3" name="D4_FX1_SLIDER1" />
+  <slider cc="0x2D" ccmsb="0x0D" ghost="false" channel="3" name="D4_FX1_SLIDER2" />
+  <slider cc="0x2E" ccmsb="0x0E" ghost="false" channel="3" name="D4_FX2_SLIDER1" />
+  <slider cc="0x2F" ccmsb="0x0F" ghost="false" channel="3" name="D4_FX2_SLIDER2" />
+  <slider cc="0x30" ccmsb="0x10" ghost="false" channel="3" name="D4_FX3_SLIDER1" />
+  <slider cc="0x31" ccmsb="0x11" ghost="false" channel="3" name="D4_FX3_SLIDER2" />
+  <jog cc="0x40" zero="0x40" full="4096" channel="3" name="D4_JOG" />
+  <button note="0x00" channel="3" name="D4_TOUCH_ON" />
+  <button note="0x01" channel="3" name="D4_TOUCH_OFF" />
+  <button note="0x02" channel="3" name="D4_PLAY" />
+  <button note="0x03" channel="3" name="D4_PAUSE" />
+  <button note="0x04" channel="3" name="D4_LOOP_EXIT" />
+  <button note="0x05" channel="3" name="D4_LOOP_DOUBLE" />
+  <button note="0x06" channel="3" name="D4_LOOP_HALF" />
+  <button note="0x07" channel="3" name="D4_LOOP_0_25" />
+  <button note="0x08" channel="3" name="D4_LOOP_0_5" />
+  <button note="0x09" channel="3" name="D4_LOOP_1" />
+  <button note="0x0A" channel="3" name="D4_LOOP_2" />
+  <button note="0x0B" channel="3" name="D4_LOOP_4" />
+  <button note="0x0C" channel="3" name="D4_LOOP_8" />
+  <button note="0x0D" channel="3" name="D4_LOOP_16" />
+  <button note="0x0E" channel="3" name="D4_LOOP_32" />
+  <button note="0x0F" channel="3" name="D4_JUMP_FWD_1" />
+  <button note="0x10" channel="3" name="D4_JUMP_BACK_1" />
+  <button note="0x11" channel="3" name="D4_JUMP_FWD_2" />
+  <button note="0x12" channel="3" name="D4_JUMP_BACK_2" />
+  <button note="0x13" channel="3" name="D4_JUMP_FWD_4" />
+  <button note="0x14" channel="3" name="D4_JUMP_BACK_4" />
+  <button note="0x15" channel="3" name="D4_JUMP_FWD_8" />
+  <button note="0x16" channel="3" name="D4_JUMP_BACK_8" />
+  <button note="0x17" channel="3" name="D4_JUMP_FWD_16" />
+  <button note="0x18" channel="3" name="D4_JUMP_BACK_16" />
+  <button note="0x19" channel="3" name="D4_JUMP_FWD_32" />
+  <button note="0x1A" channel="3" name="D4_JUMP_BACK_32" />
+  <button note="0x1B" channel="3" name="D4_LOOP_MOVE_FWD_1" />
+  <button note="0x1C" channel="3" name="D4_LOOP_MOVE_BACK_1" />
+  <button note="0x1D" channel="3" name="D4_LOOP_MOVE_FWD_4" />
+  <button note="0x1E" channel="3" name="D4_LOOP_MOVE_BACK_4" />
+  <button note="0x1F" channel="3" name="D4_NUDGE_FWD_5MS" />
+  <button note="0x20" channel="3" name="D4_NUDGE_BACK_5MS" />
+  <button note="0x21" channel="3" name="D4_NUDGE_FWD_10MS" />
+  <button note="0x22" channel="3" name="D4_NUDGE_BACK_10MS" />
+  <button note="0x23" channel="3" name="D4_NUDGE_FWD_20MS" />
+  <button note="0x24" channel="3" name="D4_NUDGE_BACK_20MS" />
+  <button note="0x25" channel="3" name="D4_NUDGE_FWD_50MS" />
+  <button note="0x26" channel="3" name="D4_NUDGE_BACK_50MS" />
+  <button note="0x27" channel="3" name="D4_BACKSPIN_1" />
+  <button note="0x28" channel="3" name="D4_BACKSPIN_2" />
+  <button note="0x29" channel="3" name="D4_BACKSPIN_4" />
+  <button note="0x2A" channel="3" name="D4_GOTO_CUE_1" />
+  <button note="0x2B" channel="3" name="D4_GOTO_CUE_2" />
+  <button note="0x2C" channel="3" name="D4_GOTO_CUE_3" />
+  <button note="0x2D" channel="3" name="D4_GOTO_CUE_4" />
+  <button note="0x2E" channel="3" name="D4_GOTO_CUE_5" />
+  <button note="0x2F" channel="3" name="D4_GOTO_CUE_6" />
+  <button note="0x30" channel="3" name="D4_GOTO_CUE_7" />
+  <button note="0x31" channel="3" name="D4_GOTO_CUE_8" />
+  <button note="0x32" channel="3" name="D4_FX1_ON" />
+  <button note="0x33" channel="3" name="D4_FX1_OFF" />
+  <button note="0x34" channel="3" name="D4_FX2_ON" />
+  <button note="0x35" channel="3" name="D4_FX2_OFF" />
+  <button note="0x36" channel="3" name="D4_FX3_ON" />
+  <button note="0x37" channel="3" name="D4_FX3_OFF" />
+  <button note="0x38" channel="3" name="D4_ECHO_ON" />
+  <button note="0x39" channel="3" name="D4_ECHO_OFF" />
+  <button note="0x3A" channel="3" name="D4_MUTE_VOCAL_ON" />
+  <button note="0x3B" channel="3" name="D4_MUTE_VOCAL_OFF" />
+  <button note="0x3C" channel="3" name="D4_MUTE_INSTRU_ON" />
+  <button note="0x3D" channel="3" name="D4_MUTE_INSTRU_OFF" />
+  <button note="0x3E" channel="3" name="D4_MUTE_BASS_ON" />
+  <button note="0x3F" channel="3" name="D4_MUTE_BASS_OFF" />
+  <button note="0x40" channel="3" name="D4_MUTE_KICK_ON" />
+  <button note="0x41" channel="3" name="D4_MUTE_KICK_OFF" />
+  <button note="0x42" channel="3" name="D4_MUTE_HIHAT_ON" />
+  <button note="0x43" channel="3" name="D4_MUTE_HIHAT_OFF" />
+  <led note="0x00" channel="7" name="D4_LED_PLAY" />
+  <led note="0x01" channel="7" name="D4_LED_LOADED" />
+  <led note="0x02" channel="7" name="D4_LED_STEMS_READY" />
+  <led note="0x03" channel="7" name="D4_LED_AUDIBLE" />
+  <led note="0x04" channel="7" name="D4_LED_LOOP" />
+  <led note="0x08" channel="7" name="D4_LED_MUTE_VOCAL" />
+  <led note="0x09" channel="7" name="D4_LED_MUTE_INSTRU" />
+  <led note="0x0A" channel="7" name="D4_LED_MUTE_BASS" />
+  <led note="0x0B" channel="7" name="D4_LED_MUTE_KICK" />
+  <led note="0x0C" channel="7" name="D4_LED_MUTE_HIHAT" />
+  <led note="0x10" channel="7" name="D4_LED_FX1" />
+  <led note="0x11" channel="7" name="D4_LED_FX2" />
+  <led note="0x12" channel="7" name="D4_LED_FX3" />
+  <bar cc="0x00" channel="7" name="D4_BAR_BEAT" />
+  <bar cc="0x01" channel="7" name="D4_BAR_BEAT_BAR" />
+  <bar cc="0x02" channel="7" name="D4_BAR_VU" />
+  <bar cc="0x03" channel="7" name="D4_BAR_POSITION" />
+  <bar cc="0x04" channel="7" name="D4_BAR_TEMPO" />
+  <bar cc="0x08" channel="7" name="D4_BAR_LEVEL_VOCAL" />
+  <bar cc="0x09" channel="7" name="D4_BAR_LEVEL_INSTRU" />
+  <bar cc="0x0A" channel="7" name="D4_BAR_LEVEL_BASS" />
+  <bar cc="0x0B" channel="7" name="D4_BAR_LEVEL_KICK" />
+  <bar cc="0x0C" channel="7" name="D4_BAR_LEVEL_HIHAT" />
+  <slider cc="0x20" ccmsb="0x00" ghost="false" channel="15" name="MIX_CROSSFADER" />
+  <slider cc="0x21" ccmsb="0x01" ghost="false" channel="15" name="MIX_MASTER_VOLUME" />
+  <bar cc="0x00" channel="14" name="MIX_BAR_VU" />
+</device>
