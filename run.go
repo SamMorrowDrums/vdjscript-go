@@ -182,7 +182,7 @@ func Impacts(script string) ([]Impact, error) {
 		return nil, err
 	}
 	var out []Impact
-	for _, seg := range strings.Split(script, "&") {
+	for _, seg := range strings.Split(blankQuotes(script), "&") {
 		f := strings.Fields(strings.NewReplacer("?", " ? ", ":", " : ", "(", " ", ")", " ").Replace(seg))
 		for len(f) >= 2 && f[0] == "deck" {
 			f = f[2:]
@@ -226,4 +226,25 @@ func (c *NetworkControl) admit(script string) error {
 		}
 	}
 	return nil
+}
+
+// blankQuotes replaces quoted text with a placeholder word, so separators
+// inside a path or name ("netsearch://x", 'a & b') are not read as syntax.
+func blankQuotes(s string) string {
+	var b strings.Builder
+	var q rune
+	for _, r := range s {
+		switch {
+		case q != 0:
+			if r == q {
+				q = 0
+			}
+		case r == '\'' || r == '"' || r == '`':
+			q = r
+			b.WriteString("'q")
+		default:
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
 }

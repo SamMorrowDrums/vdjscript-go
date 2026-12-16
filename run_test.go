@@ -61,6 +61,10 @@ func TestImpacts(t *testing.T) {
 	if err != nil || !reflect.DeepEqual(got, want) {
 		t.Fatalf("Impacts = %v, %v; want %v", got, err, want)
 	}
+	got, err = vdjscript.Impacts(`deck 3 load "netsearch://td1" & set '$a & b' 1 & deck 3 stem 'Vocal' 50%`)
+	if err != nil || !reflect.DeepEqual(got, []vdjscript.Impact{vdjscript.DeckImpact, vdjscript.ScriptImpact, vdjscript.DeckImpact}) {
+		t.Errorf("quoted args: %v, %v", got, err)
+	}
 	if _, err := vdjscript.Impacts("deck 3 frobnicate"); !errors.Is(err, vdjscript.ErrImpact) {
 		t.Errorf("unknown verb: %v", err)
 	}
