@@ -11,6 +11,7 @@ package vdjtest
 
 import (
 	"fmt"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
@@ -31,6 +32,46 @@ type Server struct {
 	queries  int
 	repeats  map[string]*time.Ticker
 	undo     map[string][2]string // deck prefix -> path, beat before the last load change
+	last     time.Time            // when playing decks' positions were last advanced
+	kicks    map[string]float64   // deck prefix -> beat fraction of its kick attack
+}
+
+// settle advances every playing deck's beat position to now at its BPM,
+// and its kick level if SetKick gave it one. Called with s.mu held.
+func (s *Server) settle() {
+	now := time.Now()
+	if s.last.IsZero() {
+		s.last = now
+	}
+	dt := now.Sub(s.last).Seconds()
+	s.last = now
+	for d := 1; d <= 4; d++ {
+		p := fmt.Sprintf("deck %d ", d)
+		if s.vals[p+"play"] == "yes" {
+			s.vals[p+"get_beatpos"] = fmtf(s.num(p+"get_beatpos") + dt*s.num(p+"get_bpm")/60)
+		}
+		if at, ok := s.kicks[p]; ok {
+			b := s.num(p + "get_beatpos")
+			f := b - math.Floor(b) - at
+			f -= math.Floor(f)
+			lvl := 0.0
+			if f < 0.15 {
+				lvl = 1 - f/0.15
+			}
+			s.vals[p+"get_level 'Kick'"] = fmtf(lvl)
+		}
+	}
+}
+
+// SetKick gives a deck a kick whose attack sits phase beats after each
+// grid line, read by get_level 'Kick' as the deck plays.
+func (s *Server) SetKick(deck int, phase float64) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.kicks == nil {
+		s.kicks = map[string]float64{}
+	}
+	s.kicks[fmt.Sprintf("deck %d ", deck)] = phase
 }
 
 const unsupported = "error:-2147467259"
@@ -109,6 +150,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 	script := r.PostFormValue("script")
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.settle()
 	switch r.URL.Path {
 	case "/query":
 		s.queries++
@@ -179,6 +221,7 @@ func (s *Server) chain(parts []string) bool {
 		run := func() {
 			s.mu.Lock()
 			defer s.mu.Unlock()
+			s.settle()
 			s.chain(later)
 		}
 		switch verb {
