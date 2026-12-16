@@ -84,3 +84,39 @@ func TestSetSettingReportsIgnoredWrites(t *testing.T) {
 		t.Fatal("expected ignored write to fail readback verification")
 	}
 }
+
+func TestQueryRetriesBusyRepliesButExecuteDoesNot(t *testing.T) {
+	var queries, executes int
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/execute" {
+			executes++
+			fmt.Fprint(w, "error:-2147024891")
+			return
+		}
+		queries++
+		if queries < 3 {
+			fmt.Fprint(w, "error:-2147024891")
+			return
+		}
+		fmt.Fprint(w, "128")
+	}))
+	defer server.Close()
+	c, _ := NewNetworkControl(server.URL, "")
+	ctx := context.Background()
+	if got, err := c.Query(ctx, "deck 1 get_bpm"); err != nil || got != "128" || queries != 3 {
+		t.Fatalf("query = %q, %v after %d attempts", got, err, queries)
+	}
+	_, err := c.Execute(ctx, "deck 1 play")
+	if !HasCode(err, CodeBusy) || !errors.Is(err, ErrScript) || executes != 1 {
+		t.Fatalf("execute = %v after %d attempts", err, executes)
+	}
+}
+
+func TestQueryManyRejectsExpressionsThatWouldBreakTheBatch(t *testing.T) {
+	c, _ := NewNetworkControl("http://127.0.0.1:1", "")
+	for _, e := range []string{"get_text `x`", `cue_name "a"`, " ", "a\x1fb"} {
+		if _, err := c.QueryMany(context.Background(), "deck 1 play", e); err == nil {
+			t.Errorf("QueryMany accepted %q", e)
+		}
+	}
+}

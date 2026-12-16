@@ -1,5 +1,3 @@
-// Package vdjscript provides a VirtualDJ command catalogue, VDJScript
-// builders, and an HTTP client for the Network Control plugin.
 package vdjscript
 
 import (
@@ -53,13 +51,13 @@ func (v Verb) clone() Verb {
 func (c *Catalogue) Command(name string, args ...Argument) (string, error) {
 	v, ok := c.Lookup(name)
 	if !ok {
-		return "", fmt.Errorf("controls: unknown documented verb %q", name)
+		return "", fmt.Errorf("vdjscript: unknown documented verb %q", name)
 	}
 	parts := make([]string, 1, len(args)+1)
 	parts[0] = v.Name
 	for _, arg := range args {
 		if arg.script == "" {
-			return "", fmt.Errorf("controls: empty argument for %s", v.Name)
+			return "", fmt.Errorf("vdjscript: empty argument for %s", v.Name)
 		}
 		parts = append(parts, arg.script)
 	}
@@ -85,7 +83,7 @@ type Argument struct{ script string }
 // 33%, or 1000ms. It cannot contain script operators or whitespace.
 func Token(s string) (Argument, error) {
 	if s == "" || strings.Trim(s, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_+-.%") != "" {
-		return Argument{}, fmt.Errorf("controls: invalid command token %q", s)
+		return Argument{}, fmt.Errorf("vdjscript: invalid command token %q", s)
 	}
 	return Argument{script: s}, nil
 }
@@ -103,14 +101,14 @@ func Text(s string) (Argument, error) {
 func ParseCatalogue(verbCSV, sectionCSV string) (*Catalogue, error) {
 	boundaries, err := inventoryRows(sectionCSV, "section,first_verb")
 	if err != nil {
-		return nil, fmt.Errorf("controls: sections: %w", err)
+		return nil, fmt.Errorf("vdjscript: sections: %w", err)
 	}
 	rows, err := inventoryRows(verbCSV, "verb,network_control_status,official_description")
 	if err != nil {
-		return nil, fmt.Errorf("controls: verbs: %w", err)
+		return nil, fmt.Errorf("vdjscript: verbs: %w", err)
 	}
 	if len(rows) == 0 || len(boundaries) == 0 {
-		return nil, fmt.Errorf("controls: missing catalogue entries or section boundaries")
+		return nil, fmt.Errorf("vdjscript: missing catalogue entries or section boundaries")
 	}
 	c := &Catalogue{byName: make(map[string]int)}
 	next, section := 0, ""
@@ -120,7 +118,7 @@ func ParseCatalogue(verbCSV, sectionCSV string) (*Catalogue, error) {
 		if hasAliases {
 			text, ok := strings.CutSuffix(aliases, ")")
 			if !ok {
-				return nil, fmt.Errorf("controls: invalid aliases in %q", row[0])
+				return nil, fmt.Errorf("vdjscript: invalid aliases in %q", row[0])
 			}
 			aliasList = strings.Split(text, " or ")
 		}
@@ -129,21 +127,21 @@ func ParseCatalogue(verbCSV, sectionCSV string) (*Catalogue, error) {
 			next++
 		}
 		if section == "" || strings.TrimSpace(row[1]) == "" {
-			return nil, fmt.Errorf("controls: missing section or evidence for %q", name)
+			return nil, fmt.Errorf("vdjscript: missing section or evidence for %q", name)
 		}
 		for _, key := range append([]string{name}, aliasList...) {
 			if key == "" || strings.Trim(key, "abcdefghijklmnopqrstuvwxyz0123456789_") != "" {
-				return nil, fmt.Errorf("controls: invalid verb name or alias %q", key)
+				return nil, fmt.Errorf("vdjscript: invalid verb name or alias %q", key)
 			}
 			if _, exists := c.byName[key]; exists {
-				return nil, fmt.Errorf("controls: duplicate verb name or alias %q", key)
+				return nil, fmt.Errorf("vdjscript: duplicate verb name or alias %q", key)
 			}
 			c.byName[key] = len(c.verbs)
 		}
 		c.verbs = append(c.verbs, Verb{name, aliasList, section, row[2], row[1]})
 	}
 	if next != len(boundaries) {
-		return nil, fmt.Errorf("controls: missing or out-of-order section boundary %q", boundaries[next][1])
+		return nil, fmt.Errorf("vdjscript: missing or out-of-order section boundary %q", boundaries[next][1])
 	}
 	return c, nil
 }
