@@ -86,8 +86,11 @@ const MaxLead = time.Second
 // so the record plays on from where the score left it. With JogLead or
 // FaderLead set, the first touch comes that much before beat and the
 // release that much after the score's end. If ctx is
-// cancelled or the Doer fails, it lifts the platter and opens the gate
-// before returning.
+// cancelled or playback fails, it attempts to lift the platter and open
+// the gate before returning. Stroke timing is refreshed at each boundary,
+// when either lead-adjusted cursor first reaches it. A shift of more than
+// a quarter beat at that boundary aborts with vdjscript.ErrJumped.
+// Play does not fit the timeline or query VirtualDJ to detect jumps.
 func (p *Player) Play(ctx context.Context, tl Timeline, beat float64, score []Stroke) (err error) {
 	if p.Doer == nil {
 		return errors.New("scratch: no Doer")
@@ -97,6 +100,9 @@ func (p *Player) Play(ctx context.Context, tl Timeline, beat float64, score []St
 	}
 	if err := Validate(score); err != nil {
 		return err
+	}
+	if tl == nil || math.IsNaN(beat) || math.IsInf(beat, 0) {
+		return errors.New("scratch: a timeline and finite start beat are required")
 	}
 	if t, ok := tl.(Tempo); ok && !(t.BPM > 0 && t.BPM < 1000) {
 		return fmt.Errorf("scratch: tempo %v BPM outside (0, 1000)", t.BPM)
@@ -130,19 +136,18 @@ func (p *Player) Play(ctx context.Context, tl Timeline, beat float64, score []St
 		step = time.Millisecond
 	}
 
-	// Stroke boundaries in local time and record offset.
 	n := len(score)
+	beats := make([]float64, n+1)
 	at := make([]time.Time, n+1)
 	pos := make([]float64, n+1)
-	b := beat
-	at[0] = tl.TimeOf(b)
+	resolved := make([]Stroke, n)
+	beats[0], at[0] = beat, tl.TimeOf(beat)
 	for i, s := range score {
-		b += s.Beats
-		at[i+1] = tl.TimeOf(b)
-		if !at[i+1].After(at[i]) {
-			return fmt.Errorf("scratch: stroke %d has no duration on the timeline (is the clock's deck playing?)", i)
+		beats[i+1] = beats[i] + s.Beats
+		at[i+1] = tl.TimeOf(beats[i+1])
+		if _, err := s.resolve(i, at[i+1].Sub(at[i]).Seconds()*1000); err != nil {
+			return err
 		}
-		pos[i+1] = pos[i] + s.position(1)
 	}
 
 	// The jog plays the score at wall time + JogLead, the fader at wall
@@ -150,23 +155,55 @@ func (p *Player) Play(ctx context.Context, tl Timeline, beat float64, score []St
 	// end of the two.
 	lead := max(0, p.JogLead, p.FaderLead)
 	lag := min(0, p.JogLead, p.FaderLead)
-	end := at[n].Add(-lag)
 
+	// Once either cursor reaches a stroke, its start is shared with the
+	// previous stroke, and its duration stays fixed for both cursors.
+	checkBoundary := func(i int, observed time.Time) error {
+		ref := max(0, i-1)
+		beatsShift := observed.Sub(at[i]).Seconds() * score[ref].Beats / at[ref+1].Sub(at[ref]).Seconds()
+		if math.Abs(beatsShift) > 0.25 {
+			return fmt.Errorf("scratch: %w at beat %g (boundary shifted by %+.2f beats)", vdjscript.ErrJumped, beats[i], beatsShift)
+		}
+		return nil
+	}
+	prepare := func(i int) error {
+		at[i+1] = tl.TimeOf(beats[i+1])
+		s, err := score[i].resolve(i, at[i+1].Sub(at[i]).Seconds()*1000)
+		if err != nil {
+			return err
+		}
+		resolved[i], pos[i+1] = s, pos[i]+s.position(1)
+		return nil
+	}
+	for {
+		if err := sleep(ctx, at[0].Add(-lead).Sub(now())); err != nil {
+			return err
+		}
+		start := tl.TimeOf(beat)
+		if err := checkBoundary(0, start); err != nil {
+			return err
+		}
+		at[0] = start
+		if err := prepare(0); err != nil {
+			return err
+		}
+		if !now().Before(start.Add(-lead)) {
+			break
+		}
+	}
+	prepared := 1
+	checkedEnd := false
 	// locate finds the stroke and fraction at score time x, clamped to
-	// the score.
+	// the portion prepared so far.
 	locate := func(x time.Time) (int, float64) {
 		if !x.After(at[0]) {
 			return 0, 0
 		}
-		if !x.Before(at[n]) {
-			return n - 1, 1
+		if !x.Before(at[prepared]) {
+			return prepared - 1, 1
 		}
-		i := sort.Search(n, func(k int) bool { return at[k+1].After(x) })
+		i := sort.Search(prepared, func(k int) bool { return at[k+1].After(x) })
 		return i, float64(x.Sub(at[i])) / float64(at[i+1].Sub(at[i]))
-	}
-
-	if err := sleep(ctx, at[0].Add(-lead).Sub(now())); err != nil {
-		return err
 	}
 
 	var sent float64 // record offset sent so far, ms
@@ -227,14 +264,30 @@ func (p *Player) Play(ctx context.Context, tl Timeline, beat float64, score []St
 
 	for {
 		t := now()
-		if !t.Before(end) {
+		for prepared < n && !t.Add(lead).Before(at[prepared]) {
+			if err := checkBoundary(prepared, tl.TimeOf(beats[prepared])); err != nil {
+				return err
+			}
+			if err := prepare(prepared); err != nil {
+				return err
+			}
+			prepared++
+		}
+		end := at[prepared].Add(-lag)
+		if prepared == n && !checkedEnd && !t.Add(lead).Before(at[n]) {
+			if err := checkBoundary(n, tl.TimeOf(beats[n])); err != nil {
+				return err
+			}
+			checkedEnd = true
+		}
+		if prepared == n && !t.Before(end) {
 			break
 		}
 		ji, jf := locate(t.Add(p.JogLead))
-		acts := turn(pos[ji]+score[ji].position(jf), false)
+		acts := turn(pos[ji]+resolved[ji].position(jf), false)
 		fx := t.Add(p.FaderLead)
 		fi, ff := locate(fx)
-		acts = append(acts, gate(!fx.Before(at[n]) || score[fi].open(ff))...)
+		acts = append(acts, gate((prepared == n && !fx.Before(at[n])) || score[fi].open(ff))...)
 		if len(acts) > 0 {
 			if err := p.Doer.Do(ctx, acts...); err != nil {
 				return err
@@ -250,6 +303,7 @@ func (p *Player) Play(ctx context.Context, tl Timeline, beat float64, score []St
 		}
 		wake(at[ji+1].Add(-p.JogLead))
 		wake(at[fi+1].Add(-p.FaderLead))
+		wake(at[prepared].Add(-lead))
 		wake(end)
 		span := at[fi+1].Sub(at[fi])
 		for _, c := range score[fi].Cuts {
