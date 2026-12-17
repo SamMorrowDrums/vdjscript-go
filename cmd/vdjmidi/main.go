@@ -5,6 +5,7 @@
 //	vdjmidi files DIR [PORT]      write the definition and mapping under DIR
 //	vdjmidi install [PORT]        write them into VirtualDJ's folder (restart VirtualDJ after)
 //	vdjmidi watch [PORT]          print what VirtualDJ pushes back, with arrival times
+//	vdjmidi restart-http [PORT]   cycle the Network Control master effect over MIDI
 //
 // PORT defaults to midi.DefaultPortName, a macOS IAC Driver bus named
 // "vdjscript-go" (Audio MIDI Setup > IAC Driver > Ports).
@@ -17,6 +18,7 @@ import (
 	"sort"
 	"time"
 
+	vdjscript "github.com/SamMorrowDrums/vdjscript-go"
 	"github.com/SamMorrowDrums/vdjscript-go/midi"
 )
 
@@ -36,7 +38,7 @@ func port(args []string, i int) string {
 
 func run(args []string) error {
 	if len(args) == 0 {
-		return fmt.Errorf("usage: vdjmidi list | files DIR [PORT] | install [PORT] | watch [PORT]")
+		return fmt.Errorf("usage: vdjmidi list | files DIR [PORT] | install [PORT] | watch [PORT] | restart-http [PORT]")
 	}
 	switch args[0] {
 	case "list":
@@ -63,6 +65,13 @@ func run(args []string) error {
 		}
 		fmt.Printf("wrote %s and %s under %s; restart VirtualDJ to load them\n", midi.DefinitionFile, midi.MappingFile, dir)
 		return nil
+	case "restart-http":
+		p, err := midi.Open(port(args, 1))
+		if err != nil {
+			return err
+		}
+		defer p.Close()
+		return p.Send([]vdjscript.Action{midi.RestartNetworkControl})
 	case "watch":
 		p, err := midi.Open(port(args, 1))
 		if err != nil {

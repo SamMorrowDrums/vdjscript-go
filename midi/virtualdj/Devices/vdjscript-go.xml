@@ -443,4 +443,6 @@
   <slider cc="0x20" ccmsb="0x00" ghost="false" channel="15" name="MIX_CROSSFADER" />
   <slider cc="0x21" ccmsb="0x01" ghost="false" channel="15" name="MIX_MASTER_VOLUME" />
   <bar cc="0x00" channel="14" name="MIX_BAR_VU" />
+  <button note="0x00" channel="15" name="MIX_NETWORK_CONTROL_RESTART" />
+  <led note="0x00" channel="14" name="MIX_LED_NETWORK_CONTROL" />
 </device>

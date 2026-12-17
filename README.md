@@ -277,18 +277,33 @@ and verify everything with `c.WithoutFastPath().Apply(...)`.
 Setup on macOS:
 
 1. In Audio MIDI Setup, open the IAC Driver, tick "Device is online" and
-   add a port named `vdjscript-go`.
-2. `go run ./cmd/vdjmidi install`, which writes the definition and
-   mapping (also checked in under `midi/virtualdj/`) into VirtualDJ's
+   add a port named `vdjscript-go` (or keep "Bus 1" and pass
+   `"IAC Driver Bus 1"` as PORT to every command and to `midi.Open`).
+2. `go run ./cmd/vdjmidi install [PORT]`, which writes the definition
+   and mapping (also checked in under `midi/virtualdj/`) into VirtualDJ's
    folder.
 3. Restart VirtualDJ. It looks for MIDI ports only when it starts, and
    does not reattach a port that disappears, which is why the IAC bus is
    used rather than a port owned by your program.
-4. `go run ./cmd/vdjmidi watch` prints what VirtualDJ pushes.
+4. `go run ./cmd/vdjmidi watch [PORT]` prints what VirtualDJ pushes.
+
+VirtualDJ pushes an LED or bar only when its value changes, so
+`Port.Value` reports nothing for a control until it first changes after
+`Open`; read the current state over HTTP.
+
+After a restart, the Network Control master effect can report active
+while its HTTP server is not listening. The mapping's ONINIT cycles it
+off and on (`midi.OnInit`), and `vdjmidi restart-http [PORT]` (or sending
+`midi.RestartNetworkControl`) does the same at any time over MIDI alone.
+
+Measured on VirtualDJ 2026 over an IAC bus, deck 3 at volume 0: 14-bit
+filter and volume moves read back over HTTP within 11 to 21 ms (the
+first poll), a relative button fires exactly once, and stem-mute LEDs
+arrive as soon as the state changes.
 
 The tempo conversion needs VirtualDJ's pitch range (`midi.WithPitchRange`,
 default 50). The jog tick size (`midi.WithTickMS`) still needs calibrating
-on a live system, and 14-bit precision has not yet been verified live.
+on a live system.
 
 ## Controls
 

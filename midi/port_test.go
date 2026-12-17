@@ -112,6 +112,13 @@ func TestButtonsMatchBuilders(t *testing.T) {
 			t.Errorf("%q not carried", a.Script())
 		}
 	}
+	w.writes = nil
+	if err := p.Send([]vdjscript.Action{RestartNetworkControl}); err != nil {
+		t.Fatal(err)
+	}
+	if len(w.writes) != 1 || w.writes[0][0] != 0x9F || w.writes[0][1] != 0x00 {
+		t.Fatalf("network control restart: % x, want a press of mixer note 0", w.writes)
+	}
 }
 
 func TestDoSendsNothingUnlessAllCarried(t *testing.T) {

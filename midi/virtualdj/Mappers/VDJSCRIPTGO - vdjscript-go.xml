@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <mapper device="VDJSCRIPTGO" version="800">
+  <map value="ONINIT" action="deck master effect_active &#39;Network Control&#39; off &amp; deck master effect_active &#39;Network Control&#39; on" />
   <map value="D1_VOLUME" action="deck 1 volume" />
   <map value="D1_GAIN" action="deck 1 gain" />
   <map value="D1_FILTER" action="deck 1 filter" />
@@ -443,4 +444,6 @@
   <map value="MIX_CROSSFADER" action="crossfader" />
   <map value="MIX_MASTER_VOLUME" action="master_volume" />
   <map value="MIX_BAR_VU" action="get_vu_meter" />
+  <map value="MIX_NETWORK_CONTROL_RESTART" action="deck master effect_active &#39;Network Control&#39; off &amp; deck master effect_active &#39;Network Control&#39; on" />
+  <map value="MIX_LED_NETWORK_CONTROL" action="deck master effect_active &#39;Network Control&#39;" />
 </mapper>

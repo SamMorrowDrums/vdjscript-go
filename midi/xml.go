@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+
+	vdjscript "github.com/SamMorrowDrums/vdjscript-go"
 )
 
 // Device is the device name the definition and mapping share.
@@ -72,8 +74,20 @@ func Definition(portName string, cs []Control) ([]byte, error) {
 	return b.Bytes(), nil
 }
 
+// NetworkControlRestart switches the Network Control master effect off and
+// on again. After a VirtualDJ restart the effect can report active while
+// its HTTP server is not listening; cycling it starts the server.
+const NetworkControlRestart = "deck master effect_active 'Network Control' off & deck master effect_active 'Network Control' on"
+
+// OnInit is the script the mapping runs when VirtualDJ attaches the
+// controller (the mapper's ONINIT key). By default it restarts Network
+// Control so HTTP comes back with MIDI. Set it to "" before generating
+// files to map no ONINIT. Send RestartNetworkControl to do the same later
+// over MIDI alone.
+var OnInit = NetworkControlRestart
+
 // Mapping returns the VirtualDJ mapping that gives each control its
-// Action.
+// Action, plus OnInit.
 func Mapping(cs []Control) ([]byte, error) {
 	if err := Validate(cs); err != nil {
 		return nil, err
@@ -83,6 +97,12 @@ func Mapping(cs []Control) ([]byte, error) {
 	attr(&b, "device", Device)
 	attr(&b, "version", "800")
 	b.WriteString(">\n")
+	if OnInit != "" {
+		b.WriteString("  <map")
+		attr(&b, "value", "ONINIT")
+		attr(&b, "action", OnInit)
+		b.WriteString(" />\n")
+	}
 	for _, c := range cs {
 		b.WriteString("  <map")
 		attr(&b, "value", c.Name)
@@ -147,3 +167,9 @@ func Install(portName string) (dir string, err error) {
 	}
 	return dir, WriteFiles(dir, portName, Layout())
 }
+
+// RestartNetworkControl is NetworkControlRestart as an Action. A Port
+// carries it, so it revives HTTP when only MIDI still works:
+//
+//	err := p.Send([]vdjscript.Action{midi.RestartNetworkControl})
+var RestartNetworkControl = vdjscript.Script(NetworkControlRestart)

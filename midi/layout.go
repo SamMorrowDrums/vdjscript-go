@@ -241,7 +241,11 @@ func Layout() []Control {
 	}
 	mix(0x00, "CROSSFADER", "crossfader")
 	mix(0x01, "MASTER_VOLUME", "master_volume")
-	cs = append(cs, Control{Name: "MIX_BAR_VU", Kind: Bar, Channel: mixerOut, Number: 0x00, Action: "get_vu_meter"})
+	cs = append(cs,
+		Control{Name: "MIX_BAR_VU", Kind: Bar, Channel: mixerOut, Number: 0x00, Action: "get_vu_meter"},
+		Control{Name: "MIX_NETWORK_CONTROL_RESTART", Kind: Button, Channel: mixerIn, Number: 0x00, Action: NetworkControlRestart},
+		Control{Name: "MIX_LED_NETWORK_CONTROL", Kind: LED, Channel: mixerOut, Number: 0x00, Action: "deck master effect_active 'Network Control'"},
+	)
 	return cs
 }
 
