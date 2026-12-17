@@ -269,3 +269,62 @@ func TestDefinitionDeclaresFourteenBitSliders(t *testing.T) {
 		}
 	}
 }
+
+type querier struct {
+	answer func(expr string) string
+	during func() // runs while the query is in flight
+}
+
+func (q querier) QueryMany(ctx context.Context, exprs ...string) ([]string, error) {
+	if q.during != nil {
+		q.during()
+	}
+	out := make([]string, len(exprs))
+	for i, e := range exprs {
+		out[i] = q.answer(e)
+	}
+	return out, nil
+}
+
+func TestSeedReadsOutputsOverHTTP(t *testing.T) {
+	p, _ := newPort(t)
+	led, vu := p.byName["D2_LED_PLAY"], p.byName["D1_BAR_VU"]
+	q := querier{
+		answer: func(e string) string {
+			switch e {
+			case led.Action:
+				return "yes"
+			case vu.Action:
+				return "1.7" // clamped
+			case p.byName["D3_BAR_TEMPO"].Action:
+				return "0.5"
+			case p.byName["D1_LED_PLAY"].Action:
+				return "" // failed inside the batch
+			}
+			return "no"
+		},
+		// VirtualDJ pushes D2's VU while the query runs: the push is newer.
+		during: func() {
+			b := p.byName["D2_BAR_VU"]
+			p.Receive([]byte{0xB0 | b.Channel, b.Number, 127}, time.Now().Add(time.Millisecond))
+		},
+	}
+	err := p.Seed(context.Background(), q)
+	if err == nil || !strings.Contains(err.Error(), "D1_LED_PLAY") {
+		t.Fatalf("err %v, want D1_LED_PLAY unreadable", err)
+	}
+	for name, want := range map[string]float64{"D2_LED_PLAY": 1, "D1_BAR_VU": 1, "D3_BAR_TEMPO": 0.5, "D4_LED_PLAY": 0, "D2_BAR_VU": 1} {
+		if r, ok := p.Value(name); !ok || r.Value != want {
+			t.Errorf("%s = %+v %v, want %v", name, r, ok, want)
+		}
+	}
+	if _, ok := p.Value("D1_LED_PLAY"); ok {
+		t.Error("unreadable output was set")
+	}
+	if err := p.Seed(context.Background(), q, "D1_VOLUME"); err == nil {
+		t.Error("seeded an input")
+	}
+	if err := p.Seed(context.Background(), q, "D2_LED_PLAY"); err != nil {
+		t.Errorf("named seed: %v", err)
+	}
+}

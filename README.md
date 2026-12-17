@@ -292,7 +292,9 @@ Setup on macOS:
 
 VirtualDJ pushes an LED or bar only when its value changes, so
 `Port.Value` reports nothing for a control until it first changes after
-`Open`; read the current state over HTTP.
+`Open`. `Port.Seed(ctx, c)` reads every output (or the named ones) over
+HTTP in one batch to fill them in; values VirtualDJ pushes during the
+query win.
 
 After a restart, the Network Control master effect can report active
 while its HTTP server is not listening. The mapping's ONINIT cycles it
@@ -306,8 +308,17 @@ moves read back correctly, a relative button fires exactly once, and
 stem-mute LEDs arrive as soon as the state changes.
 
 The tempo conversion needs VirtualDJ's pitch range (`midi.WithPitchRange`,
-default 50). The jog tick size (`midi.WithTickMS`) still needs calibrating
-on a live system.
+default 50); tempos of 97.5, 100, 100.37 and 104% read back exactly
+(`get_pitch_value`) within 10 to 12 ms. The default jog tick
+(`midi.WithTickMS`, 1800/4096 ms) is exact: paused-deck turns of 50 to
+1000 ms either way, and a 1 kHz stream of 100 × 5 ms, moved the record
+exactly as far (`get_time 'elapsed'`; plain `get_time` is the length).
+Over HTTP, `Deck.Wheel` moves 1.4% short at 500 ms and over, and exactly
+at 50 ms.
+
+With VirtualDJ's `autoHeadphones` set to `always`, touching a platter
+moves PFL to that deck. That is headphone routing only, but a caller
+keeping a deck out of the headphones should switch PFL off after a touch.
 
 ## Controls
 

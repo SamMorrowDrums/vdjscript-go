@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -73,9 +75,9 @@ type Option func(*Port)
 func WithPitchRange(percent float64) Option { return func(p *Port) { p.pitchRange = percent } }
 
 // WithTickMS sets how much record time, in milliseconds, one jog tick
-// turns the platter. The default, 1800/JogFull, assumes VirtualDJ's
-// platter is 1.8 s of record per rotation (33⅓ rpm); calibrate it with
-// cmd/vdjmidi.
+// turns the platter. The default, 1800/JogFull (1.8 s of record per
+// rotation, 33⅓ rpm), was measured exact on VirtualDJ 2026 with the
+// generated definition.
 func WithTickMS(ms float64) Option { return func(p *Port) { p.tickMS = ms } }
 
 // WithImpacts makes Do refuse, before sending, any action containing a
@@ -308,6 +310,91 @@ func (p *Port) Receive(msgs []byte, at time.Time) {
 		}
 		p.set(c.Name, Reading{Value: value, At: at})
 	}
+}
+
+// Querier evaluates VDJScript queries in one round trip;
+// *vdjscript.NetworkControl implements it.
+type Querier interface {
+	QueryMany(ctx context.Context, exprs ...string) ([]string, error)
+}
+
+// Seed reads the current value of every output (or only the named ones)
+// over q, so Value and Watch know the state before VirtualDJ pushes its
+// first change. A reading VirtualDJ pushes while Seed is querying is newer
+// and is kept. Outputs whose query returns nothing or text that is not a
+// value are left unset and named in the error.
+func (p *Port) Seed(ctx context.Context, q Querier, names ...string) error {
+	var cs []Control
+	if len(names) == 0 {
+		for _, c := range p.outputs {
+			cs = append(cs, c)
+		}
+		sort.Slice(cs, func(i, j int) bool { return cs[i].Name < cs[j].Name })
+	} else {
+		for _, n := range names {
+			c, ok := p.byName[n]
+			if !ok || (c.Kind != LED && c.Kind != Bar) {
+				return fmt.Errorf("midi: %q is not an output", n)
+			}
+			cs = append(cs, c)
+		}
+	}
+	exprs := make([]string, len(cs))
+	for i, c := range cs {
+		exprs[i] = c.Action
+	}
+	start := time.Now()
+	vals, err := q.QueryMany(ctx, exprs...)
+	if err != nil {
+		return err
+	}
+	if len(vals) != len(cs) {
+		return fmt.Errorf("midi: seed got %d values for %d outputs", len(vals), len(cs))
+	}
+	var bad []string
+	for i, c := range cs {
+		v, ok := parseOutput(c.Kind, vals[i])
+		if !ok {
+			bad = append(bad, c.Name)
+			continue
+		}
+		p.mu.Lock()
+		old, had := p.readings[c.Name]
+		p.mu.Unlock()
+		if had && old.At.After(start) {
+			continue
+		}
+		p.set(c.Name, Reading{Value: v, At: start})
+	}
+	if len(bad) > 0 {
+		return fmt.Errorf("midi: seed could not read %s", strings.Join(bad, ", "))
+	}
+	return nil
+}
+
+// parseOutput turns a query's text into an LED's 0 or 1 or a bar's 0 to 1.
+func parseOutput(k Kind, s string) (float64, bool) {
+	s = strings.ToLower(strings.TrimSpace(s))
+	var v float64
+	switch s {
+	case "yes", "on", "true":
+		v = 1
+	case "no", "off", "false":
+		v = 0
+	default:
+		f, err := strconv.ParseFloat(strings.TrimSuffix(s, "%"), 64)
+		if err != nil || math.IsNaN(f) || math.IsInf(f, 0) {
+			return 0, false
+		}
+		v = f
+	}
+	if k == LED {
+		if v != 0 {
+			return 1, true
+		}
+		return 0, true
+	}
+	return math.Max(0, math.Min(1, v)), true
 }
 
 func (p *Port) set(name string, r Reading) {
