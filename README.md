@@ -293,12 +293,14 @@ and verify everything with `c.WithoutFastPath().Apply(...)`.
 
 Setup on macOS:
 
-1. In Audio MIDI Setup, open the IAC Driver, tick "Device is online" and
-   add a port named `vdjscript-go` (or keep "Bus 1" and pass
-   `"IAC Driver Bus 1"` as PORT to every command and to `midi.Open`).
-2. `go run ./cmd/vdjmidi install [PORT]`, which writes the definition
-   and mapping (also checked in under `midi/virtualdj/`) into VirtualDJ's
-   folder.
+1. In Audio MIDI Setup, open the IAC Driver and tick "Device is online",
+   keeping its one bus, "Bus 1" (`midi.DefaultPortName` is
+   `"IAC Driver Bus 1"`).
+2. `go run ./cmd/vdjmidi install`, which writes the definition and
+   mapping (also checked in under `midi/virtualdj/`) into VirtualDJ's
+   folder. The definition names the device, `"IAC Driver"`
+   (`midi.DefaultDriverName`), because VirtualDJ matches the device and
+   not the port: a definition naming `"IAC Driver Bus 1"` did not attach.
 3. Restart VirtualDJ. It looks for MIDI ports only when it starts, and
    does not reattach a port that disappears, which is why the IAC bus is
    used rather than a port owned by your program.

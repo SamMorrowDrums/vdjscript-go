@@ -18,7 +18,7 @@ var ErrUnsupported = errors.New("midi: no MIDI driver on this platform")
 // tracking what VirtualDJ pushes back.
 //
 // If a MIDI destination with that name exists, such as an IAC Driver bus
-// (named either "IAC Driver vdjscript-go" or "vdjscript-go"), Open sends
+// (DefaultPortName, "IAC Driver Bus 1", or just "Bus 1"), Open sends
 // to it and listens to the source of the same name. VirtualDJ then keeps
 // the port across restarts of your program. Otherwise Open publishes a
 // virtual source and destination with that name, which VirtualDJ sees

@@ -2,13 +2,15 @@
 // VirtualDJ.
 //
 //	vdjmidi list                  MIDI sources and destinations on this machine
-//	vdjmidi files DIR [PORT]      write the definition and mapping under DIR
-//	vdjmidi install [PORT]        write them into VirtualDJ's folder (restart VirtualDJ after)
+//	vdjmidi files DIR [DRIVER]    write the definition and mapping under DIR
+//	vdjmidi install [DRIVER]      write them into VirtualDJ's folder (restart VirtualDJ after)
 //	vdjmidi watch [PORT]          print what VirtualDJ pushes back, with arrival times
 //	vdjmidi restart-http [PORT]   cycle the Network Control master effect over MIDI
 //
-// PORT defaults to midi.DefaultPortName, a macOS IAC Driver bus named
-// "vdjscript-go" (Audio MIDI Setup > IAC Driver > Ports).
+// PORT defaults to midi.DefaultPortName, macOS's IAC Driver bus "Bus 1"
+// (Audio MIDI Setup > IAC Driver, "Device is online"). DRIVER defaults to
+// midi.DefaultDriverName, "IAC Driver": VirtualDJ matches the device, not
+// the port.
 package main
 
 import (
@@ -29,6 +31,13 @@ func main() {
 	}
 }
 
+func driver(args []string, i int) string {
+	if len(args) > i {
+		return args[i]
+	}
+	return midi.DefaultDriverName
+}
+
 func port(args []string, i int) string {
 	if len(args) > i {
 		return args[i]
@@ -38,7 +47,7 @@ func port(args []string, i int) string {
 
 func run(args []string) error {
 	if len(args) == 0 {
-		return fmt.Errorf("usage: vdjmidi list | files DIR [PORT] | install [PORT] | watch [PORT] | restart-http [PORT]")
+		return fmt.Errorf("usage: vdjmidi list | files DIR [DRIVER] | install [DRIVER] | watch [PORT] | restart-http [PORT]")
 	}
 	switch args[0] {
 	case "list":
@@ -57,9 +66,9 @@ func run(args []string) error {
 		if len(args) < 2 {
 			return fmt.Errorf("files needs a directory")
 		}
-		return midi.WriteFiles(args[1], port(args, 2), midi.Layout())
+		return midi.WriteFiles(args[1], driver(args, 2), midi.Layout())
 	case "install":
-		dir, err := midi.Install(port(args, 1))
+		dir, err := midi.Install(driver(args, 1))
 		if err != nil {
 			return err
 		}

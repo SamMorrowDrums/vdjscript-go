@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<device name="VDJSCRIPTGO" author="vdjscript-go" description="vdjscript-go virtual controller" version="800" type="MIDI" decks="4" drivername="IAC Driver vdjscript-go" drivernameout="IAC Driver vdjscript-go" macdrivername="IAC Driver vdjscript-go" macdrivernameout="IAC Driver vdjscript-go">
+<device name="VDJSCRIPTGO" author="vdjscript-go" description="vdjscript-go virtual controller" version="800" type="MIDI" decks="4" drivername="IAC Driver" drivernameout="IAC Driver" macdrivername="IAC Driver" macdrivernameout="IAC Driver">
   <slider cc="0x20" ccmsb="0x00" ghost="false" channel="0" name="D1_VOLUME" />
   <slider cc="0x21" ccmsb="0x01" ghost="false" channel="0" name="D1_GAIN" />
   <slider cc="0x22" ccmsb="0x02" ghost="false" channel="0" name="D1_FILTER" />

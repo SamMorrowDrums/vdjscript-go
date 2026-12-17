@@ -13,9 +13,16 @@ import (
 // Device is the device name the definition and mapping share.
 const Device = "VDJSCRIPTGO"
 
-// DefaultPortName is the MIDI port the checked-in files expect: a macOS
-// IAC Driver bus named "vdjscript-go".
-const DefaultPortName = "IAC Driver vdjscript-go"
+// DefaultPortName is the MIDI port Open uses by default: macOS's IAC
+// Driver bus as it comes, "Bus 1".
+const DefaultPortName = "IAC Driver Bus 1"
+
+// DefaultDriverName is the MIDI device the checked-in definition matches.
+// VirtualDJ matches a definition's driver name against the device ("IAC
+// Driver"), not the port ("IAC Driver Bus 1"): on VirtualDJ 2026 only the
+// definition naming "IAC Driver" attached. Keep a single IAC bus online,
+// since every bus of the device matches.
+const DefaultDriverName = "IAC Driver"
 
 func attr(b *bytes.Buffer, k, v string) {
 	b.WriteString(" " + k + `="`)
@@ -26,9 +33,9 @@ func attr(b *bytes.Buffer, k, v string) {
 func hex(n byte) string { return fmt.Sprintf("0x%02X", n) }
 
 // Definition returns the VirtualDJ device definition for the controls,
-// matching the MIDI port named portName (VirtualDJ's name for it, as
-// listed by List) in both directions.
-func Definition(portName string, cs []Control) ([]byte, error) {
+// matching the MIDI device named driver (such as DefaultDriverName) in
+// both directions.
+func Definition(driver string, cs []Control) ([]byte, error) {
 	if err := Validate(cs); err != nil {
 		return nil, err
 	}
@@ -37,8 +44,8 @@ func Definition(portName string, cs []Control) ([]byte, error) {
 	for _, kv := range [][2]string{
 		{"name", Device}, {"author", "vdjscript-go"}, {"description", "vdjscript-go virtual controller"},
 		{"version", "800"}, {"type", "MIDI"}, {"decks", fmt.Sprint(Decks)},
-		{"drivername", portName}, {"drivernameout", portName},
-		{"macdrivername", portName}, {"macdrivernameout", portName},
+		{"drivername", driver}, {"drivernameout", driver},
+		{"macdrivername", driver}, {"macdrivernameout", driver},
 	} {
 		attr(&b, kv[0], kv[1])
 	}
@@ -122,8 +129,8 @@ var (
 // WriteFiles writes the definition and mapping for the controls under
 // dir, in Devices/ and Mappers/ as VirtualDJ expects. VirtualDJ reads
 // them only when it starts.
-func WriteFiles(dir, portName string, cs []Control) error {
-	def, err := Definition(portName, cs)
+func WriteFiles(dir, driver string, cs []Control) error {
+	def, err := Definition(driver, cs)
 	if err != nil {
 		return err
 	}
@@ -160,12 +167,12 @@ func Home() (string, error) {
 
 // Install writes the default layout's files into VirtualDJ's home folder.
 // Restart VirtualDJ to load them.
-func Install(portName string) (dir string, err error) {
+func Install(driver string) (dir string, err error) {
 	dir, err = Home()
 	if err != nil {
 		return "", err
 	}
-	return dir, WriteFiles(dir, portName, Layout())
+	return dir, WriteFiles(dir, driver, Layout())
 }
 
 // RestartNetworkControl is NetworkControlRestart as an Action. A Port

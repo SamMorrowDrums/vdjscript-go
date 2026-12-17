@@ -217,7 +217,7 @@ func TestFastPathRoutesCarriedCalls(t *testing.T) {
 
 func TestCheckedInFilesMatchLayout(t *testing.T) {
 	dir := t.TempDir()
-	if err := WriteFiles(dir, DefaultPortName, Layout()); err != nil {
+	if err := WriteFiles(dir, DefaultDriverName, Layout()); err != nil {
 		t.Fatal(err)
 	}
 	for _, name := range []string{DefinitionFile, MappingFile} {
