@@ -130,6 +130,30 @@ level onto the beat (silent at volume 0), compare the attacks, and
 nudge with exact relative gotos until within tolerance, reporting when a
 lock did not converge.
 
+### Scratching
+
+Package `scratch` plays beat-timed scratches: platter moves
+(`Deck.Touch`, `Deck.Wheel`) and fader cuts (`Deck.SetVolume`) sampled
+from a score and anchored to a beat on any `Timeline`, such as another
+deck's `Clock`, so one deck can scratch along to the record on another.
+A score is a plain, JSON-friendly list of strokes, each moving the record
+a signed number of milliseconds over a number of beats with an easing
+curve (which sets the pitch) and optional cuts. `scratch.Pattern` returns
+baby, forward, chirp, transformer, flare, scribble, tear and stab as
+scores; `Player.Cue` puts the record on a hot cue or chop point first.
+
+```go
+chirp, _ := scratch.Pattern("chirp", 250, 1) // 250 ms of record, one beat
+p := &scratch.Player{Doer: c, Deck: 3, Gate: &scratch.Gate{Open: 0.8},
+	Cue: []vdjscript.Action{vdjscript.Deck(3).JumpToHotCue(1)}}
+err = p.Play(ctx, clock, 64, scratch.Repeat(chirp, 4)) // from deck 1's beat 64
+```
+
+The player lifts the platter and reopens the fader on cancellation or
+error. It samples every millisecond; over Network Control each call takes
+about 12 ms, so scratches play as audible steps, and sound smooth only
+over MIDI (`midi.Port`, or `WithFastPath`).
+
 ## Making a record ready
 
 `LineUp` loads a record onto a paused deck and returns when it is ready

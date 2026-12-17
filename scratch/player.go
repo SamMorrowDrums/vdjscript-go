@@ -1,0 +1,253 @@
+package scratch
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"math"
+	"time"
+
+	vdjscript "github.com/SamMorrowDrums/vdjscript-go"
+)
+
+// Timeline maps beats to local times. *vdjscript.Clock implements it, so
+// a score can be played in time with another deck; Tempo is a fixed one.
+type Timeline interface {
+	TimeOf(beat float64) time.Time
+}
+
+// Tempo is a fixed timeline: beat 0 at Start, BPM beats a minute.
+type Tempo struct {
+	Start time.Time
+	BPM   float64
+}
+
+// TimeOf implements Timeline.
+func (t Tempo) TimeOf(beat float64) time.Time {
+	return t.Start.Add(time.Duration(beat * 60 / t.BPM * float64(time.Second)))
+}
+
+// Gate sets the scratched deck's channel fader (Deck.SetVolume) for
+// cuts: Open while the fader is open, Closed (usually 0) while it is
+// cut. The fader is left at Open when the score ends or fails.
+type Gate struct {
+	Open   float64 `json:"open"`
+	Closed float64 `json:"closed"`
+}
+
+// Player scratches one deck.
+type Player struct {
+	Doer vdjscript.Doer
+	Deck vdjscript.Deck
+	// Gate, if set, plays the score's cuts on the deck's fader; without
+	// it cuts are ignored and the fader is never moved.
+	Gate *Gate
+	// Cue actions are sent with the first touch, to put the record on
+	// the sound to scratch: Deck.JumpToHotCue for a hot cue, or
+	// Deck.Goto for a chop point. They need Network Control (a midi.Port
+	// alone carries only mapped controls).
+	Cue []vdjscript.Action
+	// Step is the sampling interval, 1 ms by default. Each sample waits
+	// for the Doer, so over Network Control the rate falls to the round
+	// trip on its own.
+	Step time.Duration
+	// Hold keeps the platter touched after the score, to chain scores
+	// without the record playing in between. It is always released on an
+	// error or cancellation.
+	Hold bool
+
+	// For tests.
+	now   func() time.Time
+	sleep func(ctx context.Context, d time.Duration) error
+}
+
+// minMove is the smallest platter turn sent; smaller ones wait for the
+// next sample.
+const minMove = 0.05 // ms
+
+// maxWheel is the largest turn one Deck.Wheel accepts.
+const maxWheel = 2000 // ms
+
+// Play scratches score on the deck, starting when tl reaches beat. It
+// touches the platter at the start, follows the score's position and
+// cuts sample by sample, and lifts the platter at the end (unless Hold),
+// so the record plays on from where the score left it. If ctx is
+// cancelled or the Doer fails, it lifts the platter and opens the gate
+// before returning.
+func (p *Player) Play(ctx context.Context, tl Timeline, beat float64, score []Stroke) (err error) {
+	if p.Doer == nil {
+		return errors.New("scratch: no Doer")
+	}
+	if e := p.Deck.Touch(true).Err(); e != nil {
+		return e
+	}
+	if err := Validate(score); err != nil {
+		return err
+	}
+	if t, ok := tl.(Tempo); ok && !(t.BPM > 0 && t.BPM < 1000) {
+		return fmt.Errorf("scratch: tempo %v BPM outside (0, 1000)", t.BPM)
+	}
+	if p.Gate != nil {
+		for _, v := range []float64{p.Gate.Open, p.Gate.Closed} {
+			if e := p.Deck.SetVolume(v).Err(); e != nil {
+				return fmt.Errorf("scratch: gate: %w", e)
+			}
+		}
+	}
+	for i, a := range p.Cue {
+		if a.Err() != nil {
+			return fmt.Errorf("scratch: cue %d: %w", i, a.Err())
+		}
+	}
+	now, sleep := p.now, p.sleep
+	if now == nil {
+		now = time.Now
+	}
+	if sleep == nil {
+		sleep = sleepCtx
+	}
+	step := p.Step
+	if step <= 0 {
+		step = time.Millisecond
+	}
+
+	// Stroke boundaries in local time and record offset.
+	n := len(score)
+	at := make([]time.Time, n+1)
+	pos := make([]float64, n+1)
+	b := beat
+	at[0] = tl.TimeOf(b)
+	for i, s := range score {
+		b += s.Beats
+		at[i+1] = tl.TimeOf(b)
+		if !at[i+1].After(at[i]) {
+			return fmt.Errorf("scratch: stroke %d has no duration on the timeline (is the clock's deck playing?)", i)
+		}
+		pos[i+1] = pos[i] + s.position(1)
+	}
+
+	if err := sleep(ctx, at[0].Sub(now())); err != nil {
+		return err
+	}
+
+	var sent float64 // record offset sent so far, ms
+	open := true
+	touched := false
+	defer func() {
+		if !touched || err == nil {
+			return
+		}
+		cctx, cancel := context.WithTimeout(context.Background(), time.Second)
+		defer cancel()
+		acts := []vdjscript.Action{p.Deck.Touch(false)}
+		if p.Gate != nil {
+			acts = append(acts, p.Deck.SetVolume(p.Gate.Open))
+		}
+		if e := p.Doer.Do(cctx, acts...); e != nil {
+			err = errors.Join(err, fmt.Errorf("scratch: release: %w", e))
+		}
+	}()
+
+	// turn moves the platter to target; final sends even a turn below
+	// minMove, down to a nanosecond of record.
+	turn := func(target float64, final bool) []vdjscript.Action {
+		least := minMove
+		if final {
+			least = 1e-6
+		}
+		var acts []vdjscript.Action
+		for d := target - sent; math.Abs(d) >= least; d = target - sent {
+			by := time.Duration(math.Max(-maxWheel, math.Min(maxWheel, d)) * float64(time.Millisecond))
+			acts = append(acts, p.Deck.Wheel(by))
+			sent += float64(by) / float64(time.Millisecond)
+		}
+		return acts
+	}
+	gate := func(o bool) []vdjscript.Action {
+		if p.Gate == nil || o == open {
+			return nil
+		}
+		open = o
+		v := p.Gate.Closed
+		if o {
+			v = p.Gate.Open
+		}
+		return []vdjscript.Action{p.Deck.SetVolume(v)}
+	}
+
+	// The first touch: stop the record, cue it, set the fader.
+	first := append([]vdjscript.Action{p.Deck.Touch(true)}, p.Cue...)
+	if p.Gate != nil {
+		open = !score[0].open(0) // force the fader to its starting state
+		first = append(first, gate(score[0].open(0))...)
+	}
+	touched = true
+	if err := p.Doer.Do(ctx, first...); err != nil {
+		return err
+	}
+
+	i := 0
+	for {
+		t := now()
+		if !t.Before(at[n]) {
+			break
+		}
+		for i < n-1 && !t.Before(at[i+1]) {
+			i++
+		}
+		s := score[i]
+		span := at[i+1].Sub(at[i])
+		frac := float64(t.Sub(at[i])) / float64(span)
+		acts := append(turn(pos[i]+s.position(frac), false), gate(s.open(frac))...)
+		if len(acts) > 0 {
+			if err := p.Doer.Do(ctx, acts...); err != nil {
+				return err
+			}
+		}
+		// Sleep a step, but wake on the next fader edge or stroke end so
+		// cuts land on time.
+		next := now().Add(step)
+		if e := at[i+1]; e.Before(next) {
+			next = e
+		}
+		for _, c := range s.Cuts {
+			for _, f := range []float64{c.From, c.To} {
+				e := at[i].Add(time.Duration(f * float64(span)))
+				if e.After(t) && e.Before(next) {
+					next = e
+				}
+			}
+		}
+		if err := sleep(ctx, next.Sub(now())); err != nil {
+			return err
+		}
+	}
+
+	last := append(turn(pos[n], true), gate(true)...)
+	if !p.Hold {
+		last = append(last, p.Deck.Touch(false))
+	}
+	if len(last) > 0 {
+		if err := p.Doer.Do(ctx, last...); err != nil {
+			return err
+		}
+	}
+	if !p.Hold {
+		touched = false
+	}
+	return nil
+}
+
+func sleepCtx(ctx context.Context, d time.Duration) error {
+	if d <= 0 {
+		return ctx.Err()
+	}
+	t := time.NewTimer(d)
+	defer t.Stop()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-t.C:
+		return nil
+	}
+}

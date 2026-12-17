@@ -1,0 +1,321 @@
+package scratch
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"math"
+	"reflect"
+	"strings"
+	"testing"
+	"time"
+
+	vdjscript "github.com/SamMorrowDrums/vdjscript-go"
+)
+
+var t0 = time.Date(2026, 12, 16, 22, 0, 0, 0, time.UTC)
+
+// fake is a manual clock and a recording Doer. Each Do takes cost.
+type fake struct {
+	now    time.Time
+	cost   time.Duration
+	calls  []call
+	failAt int // fail the nth Do (1-based), 0 never
+	cancel func()
+	stopAt time.Time // cancel once the clock passes this
+}
+
+type call struct {
+	at      time.Time
+	actions []vdjscript.Action
+}
+
+func (f *fake) Do(ctx context.Context, actions ...vdjscript.Action) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	f.calls = append(f.calls, call{f.now, actions})
+	f.now = f.now.Add(f.cost)
+	if f.failAt == len(f.calls) {
+		return errors.New("boom")
+	}
+	return nil
+}
+
+func (f *fake) sleep(ctx context.Context, d time.Duration) error {
+	if d > 0 {
+		f.now = f.now.Add(d)
+	}
+	if f.cancel != nil && !f.stopAt.IsZero() && !f.now.Before(f.stopAt) {
+		f.cancel()
+	}
+	return ctx.Err()
+}
+
+func (f *fake) player(gate *Gate) *Player {
+	return &Player{Doer: f, Deck: 3, Gate: gate, now: func() time.Time { return f.now }, sleep: f.sleep}
+}
+
+// replay integrates the wheel turns and tracks touch and fader.
+type state struct {
+	at      time.Time
+	pos     float64 // ms
+	touched bool
+	volume  float64
+}
+
+func (f *fake) replay() []state {
+	var out []state
+	s := state{volume: -1}
+	for _, c := range f.calls {
+		for _, a := range c.actions {
+			if g, ok := a.Gesture(); ok {
+				switch g.Control {
+				case "wheel":
+					s.pos += g.Value
+				case "volume":
+					s.volume = g.Value
+				}
+				continue
+			}
+			switch {
+			case strings.HasSuffix(a.Script(), "touchwheel_touch on"):
+				s.touched = true
+			case strings.HasSuffix(a.Script(), "touchwheel_touch off"):
+				s.touched = false
+			}
+		}
+		s.at = c.at
+		out = append(out, s)
+	}
+	return out
+}
+
+// curve is the score's expected position at local time t.
+func curve(tl Timeline, beat float64, score []Stroke, t time.Time) (float64, bool) {
+	var pos float64
+	b := beat
+	for _, s := range score {
+		a, e := tl.TimeOf(b), tl.TimeOf(b+s.Beats)
+		if t.Before(e) {
+			frac := math.Max(0, float64(t.Sub(a))/float64(e.Sub(a)))
+			return pos + s.position(frac), s.open(frac)
+		}
+		pos += s.position(1)
+		b += s.Beats
+	}
+	return pos, true
+}
+
+func TestPlayFollowsCurve(t *testing.T) {
+	tl := Tempo{Start: t0, BPM: 120}
+	for _, cost := range []time.Duration{0, 12 * time.Millisecond} {
+		for _, name := range Names() {
+			score, err := Pattern(name, 300, 2)
+			if err != nil {
+				t.Fatal(err)
+			}
+			f := &fake{now: t0, cost: cost}
+			p := f.player(&Gate{Open: 0.8, Closed: 0})
+			if err := p.Play(context.Background(), tl, 4, score); err != nil {
+				t.Fatalf("%s: %v", name, err)
+			}
+			states := f.replay()
+			if first := f.calls[0]; !first.at.Equal(tl.TimeOf(4)) {
+				t.Errorf("%s: first touch at %v, want beat 4 at %v", name, first.at, tl.TimeOf(4))
+			}
+			for _, s := range states[1 : len(states)-1] {
+				// Each sample lands on the curve as it was when sent.
+				want, _ := curve(tl, 4, score, s.at)
+				if math.Abs(s.pos-want) > minMove+1e-9 {
+					t.Fatalf("%s cost %v: at %v pos %.3f, want %.3f", name, cost, s.at.Sub(t0), s.pos, want)
+				}
+				if !s.touched {
+					t.Fatalf("%s: platter released mid-score", name)
+				}
+			}
+			end := states[len(states)-1]
+			if math.Abs(end.pos-Travel(score)) > 1e-5 || end.touched || end.volume != 0.8 {
+				t.Errorf("%s: end %+v, want pos %v, released, fader open", name, end, Travel(score))
+			}
+			if cost == 0 && end.at.Before(tl.TimeOf(6)) {
+				t.Errorf("%s: ended at %v, before beat 6", name, end.at)
+			}
+		}
+	}
+}
+
+func TestCutsLandOnTime(t *testing.T) {
+	tl := Tempo{Start: t0, BPM: 120} // 500 ms a beat
+	score := []Stroke{{Beats: 1, MS: 200, Cuts: []Cut{{0.25, 0.5}}}}
+	f := &fake{now: t0}
+	p := f.player(&Gate{Open: 1, Closed: 0})
+	p.Step = 40 * time.Millisecond
+	if err := p.Play(context.Background(), tl, 0, score); err != nil {
+		t.Fatal(err)
+	}
+	var got []time.Duration
+	for _, c := range f.calls {
+		for _, a := range c.actions {
+			if g, ok := a.Gesture(); ok && g.Control == "volume" {
+				got = append(got, c.at.Sub(t0))
+			}
+		}
+	}
+	want := []time.Duration{0, 125 * time.Millisecond, 250 * time.Millisecond}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("fader moves at %v, want %v", got, want)
+	}
+}
+
+func TestNoGateNoFader(t *testing.T) {
+	score, _ := Pattern("transformer", 200, 1)
+	f := &fake{now: t0}
+	if err := f.player(nil).Play(context.Background(), Tempo{Start: t0, BPM: 100}, 0, score); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range f.calls {
+		for _, a := range c.actions {
+			if strings.Contains(a.Script(), "volume") {
+				t.Fatalf("fader moved without a gate: %q", a.Script())
+			}
+		}
+	}
+}
+
+func TestReleaseOnCancel(t *testing.T) {
+	score, _ := Pattern("baby", 300, 4)
+	ctx, cancel := context.WithCancel(context.Background())
+	f := &fake{now: t0, cancel: cancel, stopAt: t0.Add(700 * time.Millisecond)}
+	err := f.player(&Gate{Open: 0.5}).Play(ctx, Tempo{Start: t0, BPM: 120}, 0, score)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("err %v, want canceled", err)
+	}
+	end := f.replay()[len(f.calls)-1]
+	if end.touched || end.volume != 0.5 {
+		t.Errorf("after cancel %+v, want released and fader open", end)
+	}
+}
+
+func TestReleaseOnError(t *testing.T) {
+	score, _ := Pattern("chirp", 300, 2)
+	f := &fake{now: t0, failAt: 5}
+	err := f.player(&Gate{Open: 1}).Play(context.Background(), Tempo{Start: t0, BPM: 120}, 0, score)
+	if err == nil || !strings.Contains(err.Error(), "boom") {
+		t.Fatalf("err %v, want boom", err)
+	}
+	if len(f.calls) != 6 {
+		t.Fatalf("%d calls, want the failing one and a release", len(f.calls))
+	}
+	if end := f.replay()[5]; end.touched || end.volume != 1 {
+		t.Errorf("after error %+v, want released and fader open", end)
+	}
+}
+
+func TestCancelBeforeStartTouchesNothing(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	f := &fake{now: t0}
+	score, _ := Pattern("baby", 100, 1)
+	if err := f.player(nil).Play(ctx, Tempo{Start: t0, BPM: 120}, 8, score); !errors.Is(err, context.Canceled) {
+		t.Fatalf("err %v", err)
+	}
+	if len(f.calls) != 0 {
+		t.Errorf("sent %d calls before the start", len(f.calls))
+	}
+}
+
+func TestHoldAndCue(t *testing.T) {
+	f := &fake{now: t0}
+	p := f.player(nil)
+	p.Hold = true
+	p.Cue = []vdjscript.Action{vdjscript.Deck(3).JumpToHotCue(2)}
+	score := []Stroke{{Beats: 1, MS: 100}}
+	if err := p.Play(context.Background(), Tempo{Start: t0, BPM: 120}, 0, score); err != nil {
+		t.Fatal(err)
+	}
+	first := f.calls[0].actions
+	if len(first) != 2 || !strings.HasSuffix(first[0].Script(), "touchwheel_touch on") || first[1].Script() != vdjscript.Deck(3).JumpToHotCue(2).Script() {
+		t.Errorf("first call %q, want touch then cue", scripts(first))
+	}
+	if end := f.replay()[len(f.calls)-1]; !end.touched || math.Abs(end.pos-100) > 1e-5 {
+		t.Errorf("held end %+v", end)
+	}
+}
+
+func TestLongTurnsSplit(t *testing.T) {
+	f := &fake{now: t0}
+	p := f.player(nil)
+	p.Step = time.Second
+	score := []Stroke{{Beats: 1, MS: 5000}}
+	if err := p.Play(context.Background(), Tempo{Start: t0, BPM: 60}, 0, score); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range f.calls {
+		for _, a := range c.actions {
+			if a.Err() != nil {
+				t.Fatal(a.Err())
+			}
+		}
+	}
+	if end := f.replay()[len(f.calls)-1]; math.Abs(end.pos-5000) > 1e-5 {
+		t.Errorf("end pos %v", end.pos)
+	}
+}
+
+func TestValidate(t *testing.T) {
+	bad := [][]Stroke{
+		nil,
+		{{Beats: 0, MS: 1}},
+		{{Beats: 1, MS: math.NaN()}},
+		{{Beats: 1, MS: 1, Ease: "wobble"}},
+		{{Beats: 1, MS: 1, Cuts: []Cut{{0.5, 0.4}}}},
+		{{Beats: 1, MS: 1, Cuts: []Cut{{0.2, 0.6}, {0.5, 0.8}}}},
+	}
+	for _, s := range bad {
+		if Validate(s) == nil {
+			t.Errorf("Validate(%+v) = nil", s)
+		}
+	}
+	if err := (&Player{Doer: &fake{}, Deck: 3}).Play(context.Background(), Tempo{Start: t0}, 0, []Stroke{{Beats: 1, MS: 1}}); err == nil {
+		t.Error("zero-BPM timeline accepted")
+	}
+}
+
+func TestPatterns(t *testing.T) {
+	want := []string{"baby", "chirp", "flare", "forward", "scribble", "stab", "tear", "transformer"}
+	if got := Names(); !reflect.DeepEqual(got, want) {
+		t.Fatalf("Names() = %v", got)
+	}
+	for _, n := range want {
+		s, err := Pattern(n, 250, 2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if math.Abs(Travel(s)) > 1e-9 || math.Abs(Beats(s)-2) > 1e-9 {
+			t.Errorf("%s: travel %v beats %v, want 0 and 2", n, Travel(s), Beats(s))
+		}
+	}
+	if _, err := Pattern("crab", 250, 2); err == nil {
+		t.Error("unknown pattern accepted")
+	}
+}
+
+func TestScoreJSON(t *testing.T) {
+	in := `[{"beats":0.5,"ms":200,"ease":"out"},{"beats":0.5,"ms":-200,"ease":"inout","cuts":[{"from":0,"to":1}]}]`
+	var score []Stroke
+	if err := json.Unmarshal([]byte(in), &score); err != nil {
+		t.Fatal(err)
+	}
+	if want, _ := Pattern("forward", 200, 1); !reflect.DeepEqual(score, want) {
+		t.Errorf("decoded %+v, want forward %+v", score, want)
+	}
+}
+
+func scripts(as []vdjscript.Action) []string {
+	var s []string
+	for _, a := range as {
+		s = append(s, a.Script())
+	}
+	return s
+}
