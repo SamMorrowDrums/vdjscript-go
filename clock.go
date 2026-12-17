@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 	"sort"
+	"sync"
 	"time"
 )
 
@@ -20,6 +21,7 @@ import (
 // For moves that need no reaction to the music, Deck.AfterBeats and
 // Deck.Ramp schedule inside VirtualDJ instead and need no clock.
 type Clock struct {
+	mu     sync.RWMutex // protects the fitted mapping, not Late or FastLead
 	c      *NetworkControl
 	deck   Deck
 	t0     time.Time
@@ -37,7 +39,7 @@ type Clock struct {
 // ErrNotPlaying is returned when a Clock's deck is not advancing.
 var ErrNotPlaying = errors.New("vdjscript: deck is not playing")
 
-// ErrJumped is returned by At when the deck's position no longer matches
+// ErrJumped reports that the deck's position no longer matches
 // the fit, after a goto, loop or restart; the clock has refitted, so the
 // caller can decide whether the beat it wanted still makes sense.
 var ErrJumped = errors.New("vdjscript: deck position jumped")
@@ -50,6 +52,7 @@ func (c *NetworkControl) Clock(d Deck) *Clock {
 }
 
 // Fit samples the deck n times (at least 3) and fits its beat line.
+// Readers keep using the previous mapping until the new fit is ready.
 func (k *Clock) Fit(ctx context.Context, n int) error {
 	if n < 3 {
 		n = 3
@@ -99,23 +102,43 @@ func (k *Clock) Fit(ctx context.Context, n int) error {
 		offs[i] = s.beat - b*s.t
 	}
 	sort.Float64s(offs)
+	k.mu.Lock()
 	k.t0, k.b, k.a = t0, b, offs[len(offs)/2]
 	k.rtt = keep[len(keep)/2].rtt
 	k.fitted = time.Now()
+	k.mu.Unlock()
 	return nil
 }
 
 // Beat is the predicted beat position now.
-func (k *Clock) Beat() float64 { return k.a + k.b*time.Since(k.t0).Seconds() }
+func (k *Clock) Beat() float64 {
+	k.mu.RLock()
+	defer k.mu.RUnlock()
+	return k.a + k.b*time.Since(k.t0).Seconds()
+}
 
 // BPM is the fitted tempo.
-func (k *Clock) BPM() float64 { return k.b * 60 }
+func (k *Clock) BPM() float64 {
+	k.mu.RLock()
+	defer k.mu.RUnlock()
+	return k.b * 60
+}
 
 // RTT is the median round trip of the last fit.
-func (k *Clock) RTT() time.Duration { return k.rtt }
+func (k *Clock) RTT() time.Duration {
+	k.mu.RLock()
+	defer k.mu.RUnlock()
+	return k.rtt
+}
 
 // TimeOf is the local time the deck reaches beat.
 func (k *Clock) TimeOf(beat float64) time.Time {
+	k.mu.RLock()
+	defer k.mu.RUnlock()
+	return k.timeOf(beat)
+}
+
+func (k *Clock) timeOf(beat float64) time.Time {
 	return k.t0.Add(time.Duration((beat - k.a) / k.b * float64(time.Second)))
 }
 
@@ -138,18 +161,21 @@ func (k *Clock) At(ctx context.Context, beat float64, actions ...Action) (float6
 		return 0, err
 	}
 	fast := k.c.carried(actions)
-	if k.b == 0 {
+	if k.BPM() == 0 {
 		if err := k.Fit(ctx, 9); err != nil {
 			return 0, err
 		}
 	}
 	for {
-		send := k.TimeOf(beat).Add(-(k.rtt/2 - k.Late))
+		k.mu.RLock()
+		send := k.timeOf(beat).Add(-(k.rtt/2 - k.Late))
 		if fast {
-			send = k.TimeOf(beat).Add(-k.FastLead)
+			send = k.timeOf(beat).Add(-k.FastLead)
 		}
+		fitted := k.fitted
+		k.mu.RUnlock()
 		wait := time.Until(send)
-		if time.Since(k.fitted) > refitEvery && wait > 600*time.Millisecond {
+		if time.Since(fitted) > refitEvery && wait > 600*time.Millisecond {
 			predicted := k.Beat()
 			if err := k.Fit(ctx, 7); err != nil {
 				return 0, err
