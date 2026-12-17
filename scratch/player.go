@@ -91,6 +91,8 @@ const MaxLead = time.Second
 // when either lead-adjusted cursor first reaches it. A shift of more than
 // a quarter beat at that boundary aborts with vdjscript.ErrJumped.
 // Play does not fit the timeline or query VirtualDJ to detect jumps.
+// A Doer that also implements FastPath must carry the required controls
+// and cues; Play checks them before sending any action.
 func (p *Player) Play(ctx context.Context, tl Timeline, beat float64, score []Stroke) (err error) {
 	if p.Doer == nil {
 		return errors.New("scratch: no Doer")
@@ -122,6 +124,11 @@ func (p *Player) Play(ctx context.Context, tl Timeline, beat float64, score []St
 	for i, a := range p.Cue {
 		if a.Err() != nil {
 			return fmt.Errorf("scratch: cue %d: %w", i, a.Err())
+		}
+	}
+	if fast, ok := p.Doer.(vdjscript.FastPath); ok {
+		if err := p.checkFastPath(fast, score); err != nil {
+			return err
 		}
 	}
 	now, sleep := p.now, p.sleep
@@ -327,6 +334,33 @@ func (p *Player) Play(ctx context.Context, tl Timeline, beat float64, score []St
 	}
 	if !p.Hold {
 		touched = false
+	}
+	return nil
+}
+
+func (p *Player) checkFastPath(fast vdjscript.FastPath, score []Stroke) error {
+	actions := append([]vdjscript.Action{p.Deck.Touch(true), p.Deck.Touch(false)}, p.Cue...)
+	if p.Gate != nil {
+		actions = append(actions, p.Deck.SetVolume(p.Gate.Open), p.Deck.SetVolume(p.Gate.Closed))
+	}
+	var forward, backward bool
+	for _, s := range score {
+		if s.Ease == Hold {
+			continue
+		}
+		forward = forward || s.MS > 0 || s.Rate > 0
+		backward = backward || s.MS < 0 || s.Rate < 0
+	}
+	if forward {
+		actions = append(actions, p.Deck.Wheel(time.Millisecond))
+	}
+	if backward {
+		actions = append(actions, p.Deck.Wheel(-time.Millisecond))
+	}
+	for _, a := range actions {
+		if !fast.Carries([]vdjscript.Action{a}) {
+			return fmt.Errorf("scratch: fast path cannot carry %q", a.Script())
+		}
 	}
 	return nil
 }
