@@ -152,7 +152,10 @@ err = p.Play(ctx, clock, 64, scratch.Repeat(chirp, 4)) // from deck 1's beat 64
 The player lifts the platter and reopens the fader on cancellation or
 error. It samples every millisecond; over Network Control each call takes
 about 12 ms, so scratches play as audible steps, and sound smooth only
-over MIDI (`midi.Port`, or `WithFastPath`).
+over MIDI (`midi.Port`, or `WithFastPath`). `JogLead` and `FaderLead`
+send turns and cuts early (negative: late) to cancel output latency;
+over MIDI on VirtualDJ the jog trailed by about 20 ms, and `JogLead: 20ms,
+FaderLead: -20ms` brought the RMS error down to 3 to 5 ms.
 
 ## Making a record ready
 

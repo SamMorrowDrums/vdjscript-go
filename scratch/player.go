@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"sort"
 	"time"
 
 	vdjscript "github.com/SamMorrowDrums/vdjscript-go"
@@ -55,6 +56,14 @@ type Player struct {
 	// without the record playing in between. It is always released on an
 	// error or cancellation.
 	Hold bool
+	// JogLead sends platter turns this much before the score's time, to
+	// cancel the latency between sending a turn and the record moving.
+	// FaderLead does the same for fader cuts. Negative values send late.
+	// Rehearsal over MIDI on VirtualDJ measured the jog trailing by about
+	// 20 ms, and JogLead 20 ms with FaderLead -20 ms cut the RMS error
+	// to 3 to 5 ms. Each must be within ±MaxLead.
+	JogLead   time.Duration
+	FaderLead time.Duration
 
 	// For tests.
 	now   func() time.Time
@@ -68,10 +77,15 @@ const minMove = 0.05 // ms
 // maxWheel is the largest turn one Deck.Wheel accepts.
 const maxWheel = 2000 // ms
 
+// MaxLead bounds Player.JogLead and Player.FaderLead.
+const MaxLead = time.Second
+
 // Play scratches score on the deck, starting when tl reaches beat. It
 // touches the platter at the start, follows the score's position and
 // cuts sample by sample, and lifts the platter at the end (unless Hold),
-// so the record plays on from where the score left it. If ctx is
+// so the record plays on from where the score left it. With JogLead or
+// FaderLead set, the first touch comes that much before beat and the
+// release that much after the score's end. If ctx is
 // cancelled or the Doer fails, it lifts the platter and opens the gate
 // before returning.
 func (p *Player) Play(ctx context.Context, tl Timeline, beat float64, score []Stroke) (err error) {
@@ -92,6 +106,11 @@ func (p *Player) Play(ctx context.Context, tl Timeline, beat float64, score []St
 			if e := p.Deck.SetVolume(v).Err(); e != nil {
 				return fmt.Errorf("scratch: gate: %w", e)
 			}
+		}
+	}
+	for _, l := range []time.Duration{p.JogLead, p.FaderLead} {
+		if l > MaxLead || l < -MaxLead {
+			return fmt.Errorf("scratch: lead %v outside ±%v", l, MaxLead)
 		}
 	}
 	for i, a := range p.Cue {
@@ -126,7 +145,27 @@ func (p *Player) Play(ctx context.Context, tl Timeline, beat float64, score []St
 		pos[i+1] = pos[i] + s.position(1)
 	}
 
-	if err := sleep(ctx, at[0].Sub(now())); err != nil {
+	// The jog plays the score at wall time + JogLead, the fader at wall
+	// time + FaderLead, so the run spans the earliest start to the latest
+	// end of the two.
+	lead := max(0, p.JogLead, p.FaderLead)
+	lag := min(0, p.JogLead, p.FaderLead)
+	end := at[n].Add(-lag)
+
+	// locate finds the stroke and fraction at score time x, clamped to
+	// the score.
+	locate := func(x time.Time) (int, float64) {
+		if !x.After(at[0]) {
+			return 0, 0
+		}
+		if !x.Before(at[n]) {
+			return n - 1, 1
+		}
+		i := sort.Search(n, func(k int) bool { return at[k+1].After(x) })
+		return i, float64(x.Sub(at[i])) / float64(at[i+1].Sub(at[i]))
+	}
+
+	if err := sleep(ctx, at[0].Add(-lead).Sub(now())); err != nil {
 		return err
 	}
 
@@ -186,36 +225,36 @@ func (p *Player) Play(ctx context.Context, tl Timeline, beat float64, score []St
 		return err
 	}
 
-	i := 0
 	for {
 		t := now()
-		if !t.Before(at[n]) {
+		if !t.Before(end) {
 			break
 		}
-		for i < n-1 && !t.Before(at[i+1]) {
-			i++
-		}
-		s := score[i]
-		span := at[i+1].Sub(at[i])
-		frac := float64(t.Sub(at[i])) / float64(span)
-		acts := append(turn(pos[i]+s.position(frac), false), gate(s.open(frac))...)
+		ji, jf := locate(t.Add(p.JogLead))
+		acts := turn(pos[ji]+score[ji].position(jf), false)
+		fx := t.Add(p.FaderLead)
+		fi, ff := locate(fx)
+		acts = append(acts, gate(!fx.Before(at[n]) || score[fi].open(ff))...)
 		if len(acts) > 0 {
 			if err := p.Doer.Do(ctx, acts...); err != nil {
 				return err
 			}
 		}
-		// Sleep a step, but wake on the next fader edge or stroke end so
-		// cuts land on time.
+		// Sleep a step, but wake on the next stroke end or fader edge (in
+		// wall time, after each lead) so turns and cuts land on time.
 		next := now().Add(step)
-		if e := at[i+1]; e.Before(next) {
-			next = e
+		wake := func(e time.Time) {
+			if e.After(t) && e.Before(next) {
+				next = e
+			}
 		}
-		for _, c := range s.Cuts {
+		wake(at[ji+1].Add(-p.JogLead))
+		wake(at[fi+1].Add(-p.FaderLead))
+		wake(end)
+		span := at[fi+1].Sub(at[fi])
+		for _, c := range score[fi].Cuts {
 			for _, f := range []float64{c.From, c.To} {
-				e := at[i].Add(time.Duration(f * float64(span)))
-				if e.After(t) && e.Before(next) {
-					next = e
-				}
+				wake(at[fi].Add(time.Duration(f * float64(span))).Add(-p.FaderLead))
 			}
 		}
 		if err := sleep(ctx, next.Sub(now())); err != nil {

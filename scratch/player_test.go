@@ -168,6 +168,56 @@ func TestCutsLandOnTime(t *testing.T) {
 	}
 }
 
+func TestLeadsShiftJogAndFader(t *testing.T) {
+	tl := Tempo{Start: t0, BPM: 120} // 500 ms a beat
+	score := []Stroke{{Beats: 1, MS: 200, Cuts: []Cut{{0.25, 0.5}}}}
+	f := &fake{now: t0.Add(-time.Second)}
+	p := f.player(&Gate{Open: 1, Closed: 0})
+	p.Step = 5 * time.Millisecond
+	p.JogLead = 20 * time.Millisecond
+	p.FaderLead = -20 * time.Millisecond
+	if err := p.Play(context.Background(), tl, 0, score); err != nil {
+		t.Fatal(err)
+	}
+	if got := f.calls[0].at.Sub(t0); got != -20*time.Millisecond {
+		t.Errorf("first touch at %v, want -20ms", got)
+	}
+	var fader []time.Duration
+	for _, c := range f.calls {
+		for _, a := range c.actions {
+			if g, ok := a.Gesture(); ok && g.Control == "volume" {
+				fader = append(fader, c.at.Sub(t0))
+			}
+		}
+	}
+	if want := []time.Duration{-20 * time.Millisecond, 145 * time.Millisecond, 270 * time.Millisecond}; !reflect.DeepEqual(fader, want) {
+		t.Errorf("fader moves at %v, want %v", fader, want)
+	}
+	states := f.replay()
+	for _, s := range states[1 : len(states)-1] {
+		want, _ := curve(tl, 0, score, s.at.Add(p.JogLead))
+		if math.Abs(s.pos-want) > minMove+1e-9 {
+			t.Fatalf("at %v pos %.3f, want %.3f (20 ms ahead)", s.at.Sub(t0), s.pos, want)
+		}
+	}
+	end := states[len(states)-1]
+	if end.at.Sub(t0) < 520*time.Millisecond || end.touched || math.Abs(end.pos-200) > 1e-5 {
+		t.Errorf("end %+v at %v, want released at 520ms or later at 200 ms of record", end, end.at.Sub(t0))
+	}
+}
+
+func TestLeadBounds(t *testing.T) {
+	score, _ := Pattern("baby", 300, 1)
+	for _, l := range []time.Duration{MaxLead + 1, -MaxLead - 1} {
+		f := &fake{now: t0}
+		p := f.player(nil)
+		p.FaderLead = l
+		if err := p.Play(context.Background(), Tempo{Start: t0, BPM: 120}, 0, score); err == nil || len(f.calls) > 0 {
+			t.Errorf("lead %v: err %v, %d calls; want an error and no calls", l, err, len(f.calls))
+		}
+	}
+}
+
 func TestNoGateNoFader(t *testing.T) {
 	score, _ := Pattern("transformer", 200, 1)
 	f := &fake{now: t0}
