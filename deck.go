@@ -235,8 +235,11 @@ func (d Deck) Backspin(beats int) Action {
 	return d.action(fmt.Sprintf("backspin %dbt", beats), nil)
 }
 
-// SetLoop starts a loop of the given beats from the playhead. Verified by
-// the loop state and length.
+// SetLoop loops the given beats. Which beats depends on VirtualDJ's
+// loopBackMode setting, which SetLoopDirection sets: LoopForward loops the
+// beats from the playhead on, LoopBack (VirtualDJ's default) the beats
+// just played, jumping the playhead back. Verified by the loop state and
+// length, which read the same either way, so set the direction first.
 func (d Deck) SetLoop(beats float64) Action {
 	if !finite(beats) || beats < 1.0/32 || beats > 128 {
 		return invalid("loop %v beats outside 1/32..128", beats)
@@ -247,6 +250,42 @@ func (d Deck) SetLoop(beats float64) Action {
 			n, ok2 := num(got[1])
 			return ok && on && ok2 && math.Abs(n-beats) < 0.01
 		}})
+}
+
+// LoopDirection is which way SetLoop (and loop buttons) take their beats
+// from the playhead: VirtualDJ's loopBackMode setting.
+type LoopDirection string
+
+const (
+	// LoopForward loops the beats from the playhead on (loopBackMode no).
+	// Time the call on the beat the loop should start.
+	LoopForward LoopDirection = "no"
+	// LoopBack loops the beats just played, ending at the playhead, and
+	// jumps back to their start (loopBackMode yes, VirtualDJ's default).
+	LoopBack LoopDirection = "yes"
+	// LoopSmart lets VirtualDJ choose (loopBackMode smart).
+	LoopSmart LoopDirection = "smart"
+)
+
+// SetLoopDirection sets which way loops run, for every deck. It is a
+// setting, so it persists until changed; set it before a set rather than
+// per loop. Verified by reading the setting back.
+func SetLoopDirection(dir LoopDirection) Action {
+	switch dir {
+	case LoopForward, LoopBack, LoopSmart:
+	default:
+		return invalid("loop direction %q is not LoopForward, LoopBack or LoopSmart", string(dir))
+	}
+	return Action{script: "setting 'loopBackMode' " + string(dir), checks: []check{{
+		reads: []string{"setting 'loopBackMode'"}, want: "loopBackMode " + string(dir),
+		ok: func(_, got []string) bool {
+			v := strings.TrimSpace(got[0])
+			if b, ok := boolean(v); ok && dir != LoopSmart {
+				return b == (dir == LoopBack)
+			}
+			return v == string(dir)
+		},
+	}}}
 }
 
 // ExitLoop leaves the active loop; the record plays on.
