@@ -297,9 +297,10 @@ off and on (`midi.OnInit`), and `vdjmidi restart-http [PORT]` (or sending
 `midi.RestartNetworkControl`) does the same at any time over MIDI alone.
 
 Measured on VirtualDJ 2026 over an IAC bus, deck 3 at volume 0: 14-bit
-filter and volume moves read back over HTTP within 11 to 21 ms (the
-first poll), a relative button fires exactly once, and stem-mute LEDs
-arrive as soon as the state changes.
+filter moves read back over HTTP after 11, 511 and 21 ms (the 511 ms
+outlier is unexplained; it may be a slow apply or a slow read), volume
+moves read back correctly, a relative button fires exactly once, and
+stem-mute LEDs arrive as soon as the state changes.
 
 The tempo conversion needs VirtualDJ's pitch range (`midi.WithPitchRange`,
 default 50). The jog tick size (`midi.WithTickMS`) still needs calibrating
