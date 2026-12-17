@@ -162,7 +162,10 @@ fitted by the caller and does not refit itself during `Play`. The player
 attempts to lift the platter and reopen the fader on cancellation or
 error. It samples every millisecond; over Network Control each call takes
 about 12 ms, so scratches play as audible steps, and sound smooth only
-over MIDI (`midi.Port`, or `WithFastPath`). `JogLead` and `FaderLead`
+over MIDI (`midi.Port`, or `WithFastPath`). A bare MIDI port must carry
+all the required controls and cues; unsupported actions are rejected
+before the first touch. Use Network Control with `WithFastPath` for
+unmapped cues. `JogLead` and `FaderLead`
 
 `scratch.MeasureLead` fits recorded positions to an expected curve offline.
 It returns the best delay (a positive value suggests a positive `JogLead`)
