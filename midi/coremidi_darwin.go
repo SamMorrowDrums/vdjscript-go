@@ -71,17 +71,16 @@ typedef struct {
 	MIDIEndpointRef vsrc, vdst; // our virtual endpoints, when there is no bus
 } conn;
 
-static OSStatus openConn(const char *name, uintptr_t handle, conn *c) {
+static OSStatus openConn(const char *name, MIDIEndpointRef dest, MIDIEndpointRef src, uintptr_t handle, conn *c) {
 	CFStringRef n = cfstr(name);
 	OSStatus s = MIDIClientCreate(n, NULL, NULL, &c->client);
 	if (s) goto done;
-	c->dest = findDestination(name);
+	c->dest = dest;
 	if (c->dest) {
 		s = MIDIOutputPortCreate(c->client, n, &c->out);
 		if (s) goto done;
 		s = MIDIInputPortCreate(c->client, n, readProc, (void *)handle, &c->in);
 		if (s) goto done;
-		MIDIEndpointRef src = findSource(name);
 		if (src) s = MIDIPortConnectSource(c->in, src, NULL);
 	} else {
 		s = MIDISourceCreate(c->client, n, &c->vsrc);
@@ -108,7 +107,7 @@ static OSStatus sendConn(conn *c, const Byte *b, int n) {
 static void closeConn(conn *c) {
 	if (c->vsrc) MIDIEndpointDispose(c->vsrc);
 	if (c->vdst) MIDIEndpointDispose(c->vdst);
-	MIDIClientDispose(c->client);
+	if (c->client) MIDIClientDispose(c->client);
 }
 */
 import "C"
@@ -138,12 +137,17 @@ func vdjgoReceive(handle C.uintptr_t, data *C.Byte, n C.int) {
 	}
 }
 
-func openCore(name string, recv func([]byte, time.Time)) (*coreConn, error) {
-	cc := &coreConn{recv: recv}
-	cc.handle = cgo.NewHandle(cc)
+func openCore(name string, existing bool, recv func([]byte, time.Time)) (*coreConn, error) {
 	cn := C.CString(name)
 	defer C.free(unsafe.Pointer(cn))
-	if s := C.openConn(cn, C.uintptr_t(cc.handle), &cc.c); s != 0 {
+	dest, src := C.findDestination(cn), C.findSource(cn)
+	if existing && (src == 0 || dest == 0) {
+		return nil, fmt.Errorf("%w: %q (source present: %t, destination present: %t)", ErrPortUnavailable, name, src != 0, dest != 0)
+	}
+	cc := &coreConn{recv: recv}
+	cc.handle = cgo.NewHandle(cc)
+	if s := C.openConn(cn, dest, src, C.uintptr_t(cc.handle), &cc.c); s != 0 {
+		C.closeConn(&cc.c)
 		cc.handle.Delete()
 		return nil, fmt.Errorf("midi: open %q: CoreMIDI status %d", name, int(s))
 	}

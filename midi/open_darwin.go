@@ -4,8 +4,8 @@ package midi
 
 import "time"
 
-func openConn(name string, recv func([]byte, time.Time)) (Conn, error) {
-	c, err := openCore(name, recv)
+func openConn(name string, existing bool, recv func([]byte, time.Time)) (Conn, error) {
+	c, err := openCore(name, existing, recv)
 	if err != nil {
 		return nil, err
 	}

@@ -75,7 +75,7 @@ func run(args []string) error {
 		fmt.Printf("wrote %s and %s under %s; restart VirtualDJ to load them\n", midi.DefinitionFile, midi.MappingFile, dir)
 		return nil
 	case "restart-http":
-		p, err := midi.Open(port(args, 1))
+		p, err := midi.OpenExisting(port(args, 1))
 		if err != nil {
 			return err
 		}

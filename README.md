@@ -311,6 +311,13 @@ Setup on macOS:
    used rather than a port owned by your program.
 4. `go run ./cmd/vdjmidi watch [PORT]` prints what VirtualDJ pushes.
 
+For a live set, use `midi.OpenExisting(midi.DefaultPortName)` to fail
+startup if either IAC endpoint is missing. `midi.Open` can instead
+create a virtual port for use when VirtualDJ hasn't started yet.
+An existing bus is not proof of a working mapping: verify feedback
+before relying on it in a set. `vdjmidi restart-http` requires an
+existing bus and does not verify that HTTP came back.
+
 VirtualDJ pushes an LED or bar only when its value changes, so
 `Port.Value` reports nothing for a control until it first changes after
 `Open`. `Port.Seed(ctx, c)` reads every output (or the named ones) over
