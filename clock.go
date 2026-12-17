@@ -146,6 +146,8 @@ func (k *Clock) timeOf(beat float64) time.Time {
 // and the wall clock drift apart slowly, and pitch moves.
 const refitEvery = 4 * time.Second
 
+const minRefitLead = 600 * time.Millisecond
+
 // At sends actions so they land when the deck reaches beat, and returns
 // the beat predicted at the moment of sending. It refits when the fit is
 // old; if a refit finds the deck has jumped by more than a quarter beat
@@ -172,21 +174,31 @@ func (k *Clock) At(ctx context.Context, beat float64, actions ...Action) (float6
 		if fast {
 			send = k.timeOf(beat).Add(-k.FastLead)
 		}
-		fitted := k.fitted
+		fitted, oldT0, oldA, oldB := k.fitted, k.t0, k.a, k.b
 		k.mu.RUnlock()
 		wait := time.Until(send)
-		if time.Since(fitted) > refitEvery && wait > 600*time.Millisecond {
-			predicted := k.Beat()
+		refitAt := fitted.Add(refitEvery)
+		if time.Until(refitAt) <= 0 && wait > minRefitLead {
 			if err := k.Fit(ctx, 7); err != nil {
 				return 0, err
 			}
-			if math.Abs(k.Beat()-predicted) > 0.25 {
-				return 0, fmt.Errorf("%w: deck %d by %+.2f beats", ErrJumped, int(k.deck), k.Beat()-predicted)
+			// Compare predictions for the same instant, not the beats
+			// before and after the (potentially slow) samples.
+			k.mu.RLock()
+			now := time.Now()
+			shift := k.a + k.b*now.Sub(k.t0).Seconds() - (oldA + oldB*now.Sub(oldT0).Seconds())
+			k.mu.RUnlock()
+			if math.Abs(shift) > 0.25 {
+				return 0, fmt.Errorf("%w: deck %d by %+.2f beats", ErrJumped, int(k.deck), shift)
 			}
 			continue
 		}
 		if wait > 30*time.Millisecond {
-			if err := pause(ctx, wait-20*time.Millisecond); err != nil {
+			wake := send.Add(-20 * time.Millisecond)
+			if refitAt.Before(send.Add(-minRefitLead)) {
+				wake = refitAt
+			}
+			if err := pause(ctx, time.Until(wake)); err != nil {
 				return 0, err
 			}
 			continue

@@ -158,14 +158,16 @@ err = p.Play(ctx, clock, 64, scratch.Repeat(chirp, 4)) // from deck 1's beat 64
 The player refreshes timing at each stroke boundary, before either the
 jog or fader needs that stroke. A timeline shift of more than a quarter
 beat at the boundary returns `vdjscript.ErrJumped`; a `Clock` must be
-fitted by the caller and does not refit itself during `Play`. The player
-attempts to lift the platter and reopen the fader on cancellation or
-error. It samples every millisecond; over Network Control each call takes
-about 12 ms, so scratches play as audible steps, and sound smooth only
-over MIDI (`midi.Port`, or `WithFastPath`). A bare MIDI port must carry
+fitted by the caller and does not refit itself during `Play`. Treat
+`scratch.ErrExpired` as a skipped phrase: an entirely elapsed score
+sends no controls. The player attempts to lift the platter and reopen
+the fader on cancellation or error. It samples every millisecond; over
+Network Control each call takes about 12 ms, so scratches play as
+audible steps, and sound smooth only over MIDI (`midi.Port`, or
+`WithFastPath`). A bare MIDI port must carry
 all the required controls and cues; unsupported actions are rejected
 before the first touch. Use Network Control with `WithFastPath` for
-unmapped cues. `JogLead` and `FaderLead`
+unmapped cues.
 
 `scratch.MeasureLead` fits recorded positions to an expected curve offline.
 It returns the best delay (a positive value suggests a positive `JogLead`)

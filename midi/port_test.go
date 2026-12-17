@@ -4,9 +4,11 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"math"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -164,6 +166,78 @@ func TestJogCarriesResidue(t *testing.T) {
 	}
 }
 
+func TestJogWriteFailurePreservesResidue(t *testing.T) {
+	p, w := newPort(t, WithTickMS(1))
+	d := vdjscript.Deck(3)
+	ctx := context.Background()
+	if err := p.Do(ctx, d.Wheel(400*time.Microsecond)); err != nil {
+		t.Fatal(err)
+	}
+	sendErr := errors.New("MIDI disconnected")
+	w.err = sendErr
+	step := d.Wheel(300 * time.Microsecond)
+	if err := p.Do(ctx, step); !errors.Is(err, sendErr) {
+		t.Fatalf("failed jog = %v, want %v", err, sendErr)
+	}
+	w.err = nil
+	if err := p.Do(ctx, step); err != nil {
+		t.Fatal(err)
+	}
+	if len(w.writes) != 1 || !bytes.Equal(w.writes[0], []byte{0xB2, 0x40, 0x41}) {
+		t.Fatalf("jog after failure: % x, want one positive tick", w.writes)
+	}
+}
+
+func TestConcurrentJogSendsKeepFractionalTravel(t *testing.T) {
+	p, w := newPort(t, WithTickMS(1))
+	const turns = 100
+	var wg sync.WaitGroup
+	for i := 1; i <= Decks; i++ {
+		d := vdjscript.Deck(i)
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			a := d.Wheel(250 * time.Microsecond)
+			for j := 0; j < turns; j++ {
+				if err := p.Do(context.Background(), a); err != nil {
+					t.Errorf("deck %d: %v", d, err)
+					return
+				}
+			}
+		}()
+	}
+	wg.Wait()
+	var ticks [Decks]int
+	for _, msg := range w.writes {
+		ticks[msg[0]&0x0F] += int(msg[2]) - 0x40
+	}
+	for i, got := range ticks {
+		if got != turns/4 {
+			t.Errorf("deck %d: moved %d ticks, want %d", i+1, got, turns/4)
+		}
+	}
+}
+
+func TestJogRejectsInvalidCalibrationAndOversizePackets(t *testing.T) {
+	for _, v := range []float64{0, -1, math.NaN(), math.Inf(1)} {
+		if _, err := New(&wire{}, WithTickMS(v)); err == nil {
+			t.Errorf("accepted %v ms per tick", v)
+		}
+	}
+	d := vdjscript.Deck(3)
+	p, w := newPort(t, WithTickMS(0.001))
+	if err := p.Do(context.Background(), d.Wheel(2*time.Second)); !errors.Is(err, ErrNotCarried) {
+		t.Errorf("oversize jog = %v, want ErrNotCarried", err)
+	}
+	step := d.Wheel(time.Second)
+	if !p.Carries([]vdjscript.Action{step}) {
+		t.Fatal("one jog should fit")
+	}
+	if err := p.Do(context.Background(), step, step); err == nil || len(w.writes) != 0 {
+		t.Fatalf("oversize batch: err %v, writes %d, want error without sending", err, len(w.writes))
+	}
+}
+
 func TestReceiveTracksOutputs(t *testing.T) {
 	p, _ := newPort(t)
 	ch, stop, err := p.Watch("D2_LED_PLAY")
@@ -297,7 +371,7 @@ func TestSeedReadsOutputsOverHTTP(t *testing.T) {
 			case vu.Action:
 				return "1.7" // clamped
 			case p.byName["D3_BAR_TEMPO"].Action:
-				return "0.5"
+				return "50%"
 			case p.byName["D1_LED_PLAY"].Action:
 				return "" // failed inside the batch
 			}
@@ -326,5 +400,16 @@ func TestSeedReadsOutputsOverHTTP(t *testing.T) {
 	}
 	if err := p.Seed(context.Background(), q, "D2_LED_PLAY"); err != nil {
 		t.Errorf("named seed: %v", err)
+	}
+}
+
+func TestFeedbackDoesNotRegressOnLateDelivery(t *testing.T) {
+	p, _ := newPort(t)
+	led := p.byName["D2_LED_PLAY"]
+	at := time.Now()
+	p.Receive([]byte{0x90 | led.Channel, led.Number, 0x7F}, at)
+	p.Receive([]byte{0x80 | led.Channel, led.Number, 0}, at.Add(-time.Millisecond))
+	if r, ok := p.Value(led.Name); !ok || r.Value != 1 || !r.At.Equal(at) {
+		t.Fatalf("late delivery replaced current reading: %+v, present %t", r, ok)
 	}
 }

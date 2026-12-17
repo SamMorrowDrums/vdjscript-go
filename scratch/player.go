@@ -80,6 +80,9 @@ const maxWheel = 2000 // ms
 // MaxLead bounds Player.JogLead and Player.FaderLead.
 const MaxLead = time.Second
 
+// ErrExpired means the score ended before Play could touch the platter.
+var ErrExpired = errors.New("scratch: score already ended")
+
 // Play scratches score on the deck, starting when tl reaches beat. It
 // touches the platter at the start, follows the score's position and
 // cuts sample by sample, and lifts the platter at the end (unless Hold),
@@ -90,6 +93,8 @@ const MaxLead = time.Second
 // the gate before returning. Stroke timing is refreshed at each boundary,
 // when either lead-adjusted cursor first reaches it. A shift of more than
 // a quarter beat at that boundary aborts with vdjscript.ErrJumped.
+// If the entire score has already elapsed, Play returns ErrExpired
+// without sending actions.
 // Play does not fit the timeline or query VirtualDJ to detect jumps.
 // A Doer that also implements FastPath must carry the required controls
 // and cues; Play checks them before sending any action.
@@ -259,6 +264,9 @@ func (p *Player) Play(ctx context.Context, tl Timeline, beat float64, score []St
 	}
 
 	// The first touch: stop the record, cue it, set the fader.
+	if !now().Before(tl.TimeOf(beats[n])) {
+		return fmt.Errorf("%w at beat %g", ErrExpired, beats[n])
+	}
 	first := append([]vdjscript.Action{p.Deck.Touch(true)}, p.Cue...)
 	if p.Gate != nil {
 		open = !score[0].open(0) // force the fader to its starting state

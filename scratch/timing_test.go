@@ -102,6 +102,24 @@ func TestPlayAbortsOnTimelineJump(t *testing.T) {
 	}
 }
 
+func TestPlaySkipsExpiredScore(t *testing.T) {
+	tl := Tempo{Start: t0, BPM: 120}
+	score := []Stroke{{Beats: 0.5, Rate: 1}, {Beats: 0.5, Rate: -0.5}}
+	for _, delay := range []time.Duration{250 * time.Millisecond, 500 * time.Millisecond, 2 * time.Second} {
+		f := &fake{now: t0.Add(delay)}
+		p := f.player(&Gate{Open: 0.8})
+		p.Cue = []vdjscript.Action{vdjscript.Deck(3).JumpToHotCue(1)}
+		err := p.Play(context.Background(), tl, 0, score)
+		if delay < 500*time.Millisecond {
+			if err != nil || len(f.calls) == 0 {
+				t.Fatalf("partially elapsed score: error %v and %d calls", err, len(f.calls))
+			}
+		} else if !errors.Is(err, ErrExpired) || len(f.calls) != 0 {
+			t.Fatalf("expired score at %v: error %v and %d calls, want ErrExpired and no calls", delay, err, len(f.calls))
+		}
+	}
+}
+
 func TestMeasureLead(t *testing.T) {
 	expected := func(at time.Duration) float64 {
 		return 300 * math.Sin(at.Seconds()*2*math.Pi)

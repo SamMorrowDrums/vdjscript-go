@@ -11,6 +11,7 @@ import (
 	"time"
 
 	vdjscript "github.com/SamMorrowDrums/vdjscript-go"
+	"github.com/SamMorrowDrums/vdjscript-go/midi"
 )
 
 var t0 = time.Date(2026, 12, 16, 22, 0, 0, 0, time.UTC)
@@ -230,6 +231,94 @@ func TestNoGateNoFader(t *testing.T) {
 				t.Fatalf("fader moved without a gate: %q", a.Script())
 			}
 		}
+	}
+}
+
+var errJogTransport = errors.New("test: MIDI jog write failed")
+
+type enduranceWire struct {
+	now               *time.Time
+	touchOn, touchOff byte
+	ticks, fader      int
+	touched, failJog  bool
+}
+
+func (w *enduranceWire) Close() error { return nil }
+
+func (w *enduranceWire) Write(msgs []byte) error {
+	*w.now = w.now.Add(2 * time.Millisecond)
+	for i := 0; i < len(msgs); i += 3 {
+		if w.failJog && msgs[i] == 0xB2 && msgs[i+1] == 0x40 {
+			w.failJog = false
+			return errJogTransport
+		}
+	}
+	for i := 0; i < len(msgs); i += 3 {
+		status, key, value := msgs[i], msgs[i+1], msgs[i+2]
+		switch {
+		case status == 0xB2 && key == 0x40:
+			w.ticks += int(value) - 0x40
+		case status == 0xB2 && key == 0:
+			w.fader = int(value)
+		case status == 0x92 && key == w.touchOn:
+			w.touched = true
+		case status == 0x92 && key == w.touchOff:
+			w.touched = false
+		}
+	}
+	return nil
+}
+
+func TestFourHourMIDIScratchSequence(t *testing.T) {
+	const repeats = 4 * 60
+	const deck = vdjscript.Deck(3)
+	const tickMS = 1800.0 / midi.JogFull
+	f := &fake{now: t0.Add(-time.Second)}
+	w := &enduranceWire{now: &f.now}
+	for _, c := range midi.Layout() {
+		switch c.Action {
+		case deck.Touch(true).Script():
+			w.touchOn = c.Number
+		case deck.Touch(false).Script():
+			w.touchOff = c.Number
+		}
+	}
+	port, err := midi.New(w)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := f.player(&Gate{Open: 1})
+	p.Doer = port
+	p.Step = 2 * time.Millisecond
+	p.JogLead, p.FaderLead = 20*time.Millisecond, -20*time.Millisecond
+	tl := Tempo{Start: t0, BPM: 120}
+	score := []Stroke{
+		{Beats: 0.5, MS: 120.37, Cuts: []Cut{{0, 0.4}}},
+		{Beats: 0.5, MS: -52.81},
+	}
+	var travel float64
+	for i := 0; i <= repeats; i++ {
+		fail := i%17 == 0
+		w.failJog = fail
+		if err := p.Play(context.Background(), tl, float64(i*120), score); fail {
+			if !errors.Is(err, errJogTransport) {
+				t.Fatalf("minute %d: want failed jog, got %v", i, err)
+			}
+		} else {
+			if err != nil {
+				t.Fatalf("minute %d: %v", i, err)
+			}
+			travel += Travel(score)
+		}
+		if w.touched || w.fader != 127 {
+			t.Fatalf("minute %d: platter touched=%t, fader=%d, want released and open", i, w.touched, w.fader)
+		}
+		if got := float64(w.ticks) * tickMS; math.Abs(got-travel) > tickMS/2+0.001 {
+			t.Fatalf("minute %d: travel %.3f ms, want %.3f ms within half a jog tick", i, got, travel)
+		}
+	}
+	if f.now.Sub(t0) < 4*time.Hour {
+		t.Fatal("sequence didn't reach four simulated hours")
 	}
 }
 

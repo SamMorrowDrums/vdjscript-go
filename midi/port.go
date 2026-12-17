@@ -16,8 +16,9 @@ import (
 
 // ErrNotCarried is returned by Port.Do for an action the layout has no
 // control for: a value-carrying action other than a slider move, a
-// button the layout lacks, a tempo outside the pitch range, or anything
-// scheduled or wrapped. Nothing in the call is sent.
+// button the layout lacks, a tempo outside the pitch range, a jog too
+// large for one packet, or anything scheduled or wrapped. Nothing in the
+// call is sent.
 var ErrNotCarried = errors.New("midi: action has no MIDI control")
 
 // Conn is a MIDI connection to VirtualDJ. Write sends complete messages,
@@ -28,8 +29,8 @@ type Conn interface {
 	Close() error
 }
 
-// Reading is the last value VirtualDJ pushed for an output: 0 or 1 for an
-// LED, 0 to 1 in 1/127 steps for a bar, with its arrival time.
+// Reading is the last value VirtualDJ pushed or Seed read for an output:
+// 0 or 1 for an LED and 0 to 1 for a bar, with its observation time.
 type Reading struct {
 	Value float64
 	At    time.Time
@@ -48,9 +49,11 @@ type Port struct {
 	outputs map[address]Control
 	byName  map[string]Control
 
+	sendMu  sync.Mutex
+	residue map[string]float64
+
 	mu       sync.Mutex
 	readings map[string]Reading
-	residue  map[string]float64
 	watchers map[string][]chan Reading
 }
 
@@ -113,6 +116,9 @@ func New(conn Conn, opts ...Option) (*Port, error) {
 	if !(p.pitchRange > 0 && p.pitchRange <= 100) {
 		return nil, fmt.Errorf("midi: pitch range %v%% outside (0, 100]", p.pitchRange)
 	}
+	if !(p.tickMS > 0) || math.IsInf(p.tickMS, 1) {
+		return nil, fmt.Errorf("midi: jog tick duration %v ms must be finite and positive", p.tickMS)
+	}
 	return p, nil
 }
 
@@ -146,53 +152,42 @@ func (p *Port) controls() []Control {
 
 func normal(s string) string { return strings.ToLower(strings.Join(strings.Fields(s), " ")) }
 
-// Close closes the connection.
-func (p *Port) Close() error { return p.conn.Close() }
+// Close closes the connection after any in-flight send finishes.
+func (p *Port) Close() error {
+	p.sendMu.Lock()
+	defer p.sendMu.Unlock()
+	return p.conn.Close()
+}
 
-// encode returns the MIDI messages for one action, or false.
-func (p *Port) encode(a vdjscript.Action, commit bool) ([]byte, bool) {
+// The CoreMIDI packet length is a 16-bit byte count. A jog message takes
+// three bytes and moves up to 63 ticks. Leave room for rounding residue.
+const maxPacketBytes = 65535
+const maxJogTicks = 63*(maxPacketBytes/3) - 1
+
+func (p *Port) control(a vdjscript.Action) (Control, float64, bool) {
 	if a.Err() != nil {
-		return nil, false
+		return Control{}, 0, false
 	}
 	if g, ok := a.Gesture(); ok {
 		c, ok := p.sliders[sliderKey{g.Deck, g.Control}]
 		if !ok {
-			return nil, false
+			return Control{}, 0, false
 		}
 		if c.Kind == Jog {
-			return p.jog(c, g.Value, commit), true
+			ticks := g.Value / p.tickMS
+			return c, ticks, math.Abs(ticks) <= maxJogTicks
 		}
 		v := g.Value
 		if g.Control == "pitch" {
 			v = 0.5 + (g.Value-100)/(2*p.pitchRange)
 		}
-		if !(v >= 0 && v <= 1) {
-			return nil, false
-		}
-		n := int(math.Round(v * 16383))
-		cc := 0xB0 | c.Channel
-		return []byte{cc, c.Number, byte(n >> 7), cc, c.Number + 32, byte(n & 0x7F)}, true
+		return c, v, v >= 0 && v <= 1
 	}
 	c, ok := p.buttons[normal(a.Script())]
-	if !ok {
-		return nil, false
-	}
-	return []byte{0x90 | c.Channel, c.Number, 0x7F, 0x80 | c.Channel, c.Number, 0}, true
+	return c, 0, ok
 }
 
-// jog turns the wheel by ms of record time, in messages of up to 63
-// ticks. The remainder below one tick is carried to the next turn on the
-// same wheel, so a stream of small turns does not drift.
-func (p *Port) jog(c Control, ms float64, commit bool) []byte {
-	p.mu.Lock()
-	k := c.Name
-	t := ms/p.tickMS + p.residue[k]
-	n := int(math.Round(t))
-	if commit {
-		p.residue[k] = t - float64(n)
-	}
-	p.mu.Unlock()
-	var out []byte
+func appendJog(out []byte, c Control, n int) []byte {
 	for n != 0 {
 		step := n
 		if step > 63 {
@@ -213,7 +208,7 @@ func (p *Port) Carries(actions []vdjscript.Action) bool {
 		return false
 	}
 	for _, a := range actions {
-		if _, ok := p.encode(a, false); !ok {
+		if _, _, ok := p.control(a); !ok {
 			return false
 		}
 	}
@@ -225,23 +220,62 @@ func (p *Port) Carries(actions []vdjscript.Action) bool {
 // implements vdjscript.FastPath, and sends nothing unless every action is
 // carried.
 func (p *Port) Send(actions []vdjscript.Action) error {
-	var msgs []byte
-	for i, a := range actions {
-		if _, ok := p.encode(a, false); !ok {
-			return fmt.Errorf("%w: action %d %q", ErrNotCarried, i, a.Script())
-		}
-	}
+	return p.send(context.Background(), actions)
+}
+
+func (p *Port) send(ctx context.Context, actions []vdjscript.Action) error {
 	if len(actions) == 0 {
 		return errors.New("midi: no actions")
 	}
-	for _, a := range actions {
-		m, _ := p.encode(a, true)
-		msgs = append(msgs, m...)
+	p.sendMu.Lock()
+	defer p.sendMu.Unlock()
+	if err := ctx.Err(); err != nil {
+		return err
 	}
-	if len(msgs) == 0 {
-		return nil // turns smaller than a tick, carried into the next
+	var msgs []byte
+	pending := make(map[string]float64)
+	for i, a := range actions {
+		c, value, ok := p.control(a)
+		if !ok {
+			return fmt.Errorf("%w: action %d %q", ErrNotCarried, i, a.Script())
+		}
+		switch c.Kind {
+		case Jog:
+			r, ok := pending[c.Name]
+			if !ok {
+				r = p.residue[c.Name]
+			}
+			ticks := value + r
+			n := int(math.Round(ticks))
+			if (max(n, -n)+62)/63 > (maxPacketBytes-len(msgs))/3 {
+				return fmt.Errorf("midi: action %d would exceed one MIDI packet (%d bytes)", i, maxPacketBytes)
+			}
+			msgs = appendJog(msgs, c, n)
+			pending[c.Name] = ticks - float64(n)
+		case Slider:
+			n := int(math.Round(value * 16383))
+			cc := 0xB0 | c.Channel
+			msgs = append(msgs, cc, c.Number, byte(n>>7), cc, c.Number+32, byte(n&0x7F))
+		default:
+			msgs = append(msgs, 0x90|c.Channel, c.Number, 0x7F, 0x80|c.Channel, c.Number, 0)
+		}
+		if len(msgs) > maxPacketBytes {
+			return fmt.Errorf("midi: action %d would exceed one MIDI packet (%d bytes)", i, maxPacketBytes)
+		}
 	}
-	return p.conn.Write(msgs)
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if len(msgs) != 0 {
+		if err := p.conn.Write(msgs); err != nil {
+			return err
+		}
+	}
+	// Fractional turns are carried forward only after an admitted send.
+	for name, r := range pending {
+		p.residue[name] = r
+	}
+	return nil
 }
 
 // Do sends the actions over MIDI alone, refusing the whole call with
@@ -273,7 +307,7 @@ func (p *Port) Do(ctx context.Context, actions ...vdjscript.Action) error {
 			return a.Err()
 		}
 	}
-	return p.Send(actions)
+	return p.send(ctx, actions)
 }
 
 var _ vdjscript.FastPath = (*Port)(nil)
@@ -324,6 +358,9 @@ type Querier interface {
 // and is kept. Outputs whose query returns nothing or text that is not a
 // value are left unset and named in the error.
 func (p *Port) Seed(ctx context.Context, q Querier, names ...string) error {
+	if q == nil {
+		return errors.New("midi: Seed requires a querier")
+	}
 	var cs []Control
 	if len(names) == 0 {
 		for _, c := range p.outputs {
@@ -358,12 +395,6 @@ func (p *Port) Seed(ctx context.Context, q Querier, names ...string) error {
 			bad = append(bad, c.Name)
 			continue
 		}
-		p.mu.Lock()
-		old, had := p.readings[c.Name]
-		p.mu.Unlock()
-		if had && old.At.After(start) {
-			continue
-		}
 		p.set(c.Name, Reading{Value: v, At: start})
 	}
 	if len(bad) > 0 {
@@ -387,6 +418,9 @@ func parseOutput(k Kind, s string) (float64, bool) {
 			return 0, false
 		}
 		v = f
+		if strings.HasSuffix(s, "%") {
+			v /= 100
+		}
 	}
 	if k == LED {
 		if v != 0 {
@@ -400,6 +434,9 @@ func parseOutput(k Kind, s string) (float64, bool) {
 func (p *Port) set(name string, r Reading) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	if old, ok := p.readings[name]; ok && r.At.Before(old.At) {
+		return
+	}
 	p.readings[name] = r
 	for _, w := range p.watchers[name] {
 		select {
@@ -409,9 +446,9 @@ func (p *Port) set(name string, r Reading) {
 	}
 }
 
-// Value returns the last reading VirtualDJ pushed for an output, by name
-// (such as "D2_LED_PLAY" or "D1_BAR_VU"). VirtualDJ pushes a value only
-// when it changes, so a missing reading means none has arrived yet.
+// Value returns the latest pushed or seeded reading for an output, by
+// name (such as "D2_LED_PLAY" or "D1_BAR_VU"). VirtualDJ pushes a value
+// only when it changes, so a missing reading means none has arrived yet.
 func (p *Port) Value(name string) (Reading, bool) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
