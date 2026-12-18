@@ -145,8 +145,10 @@ converts rate to distance from the stroke's actual scheduled duration.
 `Stroke.Speed` reports the instantaneous speed along the curve, and
 `ValidateAtTempo` checks travel and peak speed at a fixed BPM.
 `scratch.Pattern` returns
-baby, forward, chirp, transformer, flare, scribble, tear and stab as
-scores; `Player.Cue` puts the record on a hot cue or chop point first.
+baby, forward, chirp, transformer, flare, orbit (two-click flare), crab,
+twiddle, scribble, tear and stab as scores. `scratch.Combo` joins
+patterns into a routine, and `scratch.Build` plays a bar of each with
+the cells halving each bar, for a build into a drop. `Player.Cue` puts the record on a hot cue or chop point first.
 
 ```go
 chirp, _ := scratch.Pattern("chirp", 250, 1) // 250 ms of record, one beat

@@ -422,7 +422,7 @@ func TestValidate(t *testing.T) {
 }
 
 func TestPatterns(t *testing.T) {
-	want := []string{"baby", "chirp", "flare", "forward", "scribble", "stab", "tear", "transformer"}
+	want := []string{"baby", "chirp", "crab", "flare", "forward", "orbit", "scribble", "stab", "tear", "transformer", "twiddle"}
 	if got := Names(); !reflect.DeepEqual(got, want) {
 		t.Fatalf("Names() = %v", got)
 	}
@@ -435,7 +435,7 @@ func TestPatterns(t *testing.T) {
 			t.Errorf("%s: travel %v beats %v, want 0 and 2", n, Travel(s), Beats(s))
 		}
 	}
-	if _, err := Pattern("crab", 250, 2); err == nil {
+	if _, err := Pattern("wobble", 250, 2); err == nil {
 		t.Error("unknown pattern accepted")
 	}
 }
@@ -457,4 +457,25 @@ func scripts(as []vdjscript.Action) []string {
 		s = append(s, a.Script())
 	}
 	return s
+}
+
+func TestComboAndBuild(t *testing.T) {
+	c, err := Combo([]Step{{Pattern: "baby", MS: 200, Beats: 1, Repeat: 4}, {Pattern: "crab", MS: 200, Beats: 2}})
+	if err != nil || len(c) != 10 || Beats(c) != 6 || math.Abs(Travel(c)) > 1e-9 {
+		t.Fatalf("combo: %d strokes, %v beats, travel %v, err %v", len(c), Beats(c), Travel(c), err)
+	}
+	if _, err := Combo([]Step{{Pattern: "crab", MS: 200, Beats: 1}, {Pattern: "nope", MS: 200, Beats: 1}}); err == nil || !strings.Contains(err.Error(), "step 1") {
+		t.Fatalf("bad step error %v", err)
+	}
+	b, err := Build([]string{"baby", "chirp", "orbit", "transformer"}, 200, 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// 4-beat cells x1, 2 x2, 1 x4, 0.5 x8: four bars, each stroke pair halving.
+	if Beats(b) != 16 || len(b) != 2+4+8+16 || b[0].Beats != 2 || b[len(b)-1].Beats != 0.25 {
+		t.Fatalf("build: %v beats, %d strokes, first %v last %v", Beats(b), len(b), b[0].Beats, b[len(b)-1].Beats)
+	}
+	if err := ValidateAtTempo(b, 128); err != nil {
+		t.Fatalf("build at 128 BPM: %v", err)
+	}
 }

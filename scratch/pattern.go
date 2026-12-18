@@ -58,6 +58,25 @@ var patterns = map[string]func(ms, beats float64) []Stroke{
 			{Beats: b * 0.25, MS: -ms / 2, Ease: InOut},
 		}
 	},
+	// Orbit (two-click flare): the fader clicks shut twice on each stroke,
+	// cutting each into three sounds.
+	"orbit": func(ms, b float64) []Stroke {
+		clicks := []Cut{{0.3, 0.37}, {0.63, 0.7}}
+		return []Stroke{{Beats: b / 2, MS: ms, Cuts: clicks}, {Beats: b / 2, MS: -ms, Cuts: clicks}}
+	},
+	// Crab: four fast fader taps on a slow push, the return cut.
+	"crab": func(ms, b float64) []Stroke {
+		taps := []Cut{{0, 0.15}, {0.22, 0.37}, {0.44, 0.59}, {0.66, 0.81}, {0.88, 1}}
+		return []Stroke{
+			{Beats: b / 2, MS: ms, Cuts: taps},
+			{Beats: b / 2, MS: -ms, Ease: InOut, Cuts: []Cut{{0, 1}}},
+		}
+	},
+	// Twiddle: two quick taps on each stroke.
+	"twiddle": func(ms, b float64) []Stroke {
+		taps := []Cut{{0.2, 0.4}, {0.6, 0.8}}
+		return []Stroke{{Beats: b / 2, MS: ms, Cuts: taps}, {Beats: b / 2, MS: -ms, Cuts: taps}}
+	},
 	// Stab: a short, fast push heard, then a cut return.
 	"stab": func(ms, b float64) []Stroke {
 		return []Stroke{
@@ -91,4 +110,52 @@ func Pattern(name string, ms, beats float64) ([]Stroke, error) {
 		return nil, err
 	}
 	return s, nil
+}
+
+// Step is one part of a combo: a named pattern repeated Repeat times
+// (at least once), each lasting Beats and moving up to MS.
+type Step struct {
+	Pattern string  `json:"pattern"`
+	MS      float64 `json:"ms"`
+	Beats   float64 `json:"beats"`
+	Repeat  int     `json:"repeat,omitempty"`
+}
+
+// Combo joins named patterns into one score, so a routine can switch
+// technique mid-phrase (two bars of baby, then chirps, then a crab).
+// Like the patterns, it returns the record to where it started.
+func Combo(steps []Step) ([]Stroke, error) {
+	if len(steps) == 0 {
+		return nil, fmt.Errorf("scratch: empty combo")
+	}
+	var out []Stroke
+	for i, st := range steps {
+		s, err := Pattern(st.Pattern, st.MS, st.Beats)
+		if err != nil {
+			return nil, fmt.Errorf("scratch: combo step %d: %w", i, err)
+		}
+		out = append(out, Repeat(s, max(st.Repeat, 1))...)
+	}
+	return out, nil
+}
+
+// Build plays one bar of each named pattern in turn, halving the cell
+// length each bar (a whole bar, then half a bar, and so on down to a
+// quarter beat), so a routine gets denser towards the drop. beatsPerBar
+// is usually 4. Short cells are fast: check the result with
+// ValidateAtTempo at the set's BPM.
+func Build(names []string, ms, beatsPerBar float64) ([]Stroke, error) {
+	if !(beatsPerBar > 0) {
+		return nil, fmt.Errorf("scratch: beats per bar %v must be positive", beatsPerBar)
+	}
+	steps := make([]Step, len(names))
+	cell := beatsPerBar
+	for i, n := range names {
+		if cell < 0.25 {
+			cell = 0.25
+		}
+		steps[i] = Step{Pattern: n, MS: ms, Beats: cell, Repeat: int(beatsPerBar/cell + 0.5)}
+		cell /= 2
+	}
+	return Combo(steps)
 }

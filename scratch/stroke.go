@@ -8,7 +8,8 @@
 // signed distance or playback rate over a number of beats with an easing curve and
 // optional fader cuts. Scores marshal to JSON, so other programs can
 // compose and send their own. Pattern returns the named classics (baby,
-// forward, chirp, transformer, flare, scribble, tear, stab) as scores.
+// forward, chirp, transformer, flare, orbit, crab, twiddle, scribble,
+// tear, stab) as scores, and Combo and Build join them into routines.
 //
 // Scratching sounds smooth only over MIDI (midi.Port, directly or through
 // vdjscript.WithFastPath), which applies each sample within a
